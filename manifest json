@@ -7,13 +7,13 @@
   "theme_color": "#c43e8e",
   "icons": [
   {
-    "src": "icon.png",
+    "src": "icon-v2.png",
     "sizes": "512x512",
     "type": "image/png",
     "purpose": "any"
   },
   {
-    "src": "icon.png",
+    "src": "icon-v2.png",
     "sizes": "512x512",
     "type": "image/png",
     "purpose": "maskable"
