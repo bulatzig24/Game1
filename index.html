@@ -14,7 +14,14 @@
 <style>
   :root{ --gap: clamp(6px, 1.6vmin, 14px); --pad: clamp(6px, 1.5vmin, 14px); }
   *, *::before, *::after{ box-sizing: border-box; }
-  html, body{ margin:0; padding:0; height:100%; overflow:hidden; overscroll-behavior:none; -webkit-text-size-adjust: 100%; }
+  html, body{
+    margin:0; padding:0;
+    height: 100vh;    /* fallback */
+    height: 100dvh;   /* iOS/Safari: динамическая высота, не съезжает */
+    overflow:hidden;
+    overscroll-behavior:none;
+    -webkit-text-size-adjust: 100%;
+  }
   body{
     font-family: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
     background: radial-gradient(circle at 20% 10%, #fff7d6 0%, #ffe3f0 45%, #d4ecff 100%);
@@ -588,9 +595,6 @@
 (function () {
   'use strict';
 
-  /* ============================================================
-     КАРТИНКИ (ru / en / tt)
-  ============================================================ */
   const PICTURES = [
     { e:'🐱', ru:{n:'котик',q:'Найди котика!'},           en:{n:'cat',q:'Find the cat!'},                tt:{n:'мәче'} },
     { e:'🐶', ru:{n:'собачка',q:'Где собачка?'},          en:{n:'dog',q:'Where is the dog?'},            tt:{n:'эт'} },
@@ -663,9 +667,6 @@
     { e:'💎', ru:{n:'алмаз',q:'Где алмаз?'},              en:{n:'diamond',q:'Where is the diamond?'},    tt:{n:'алмаз'} }
   ];
 
-  /* ============================================================
-     БУКВЫ (ru / en / tt)
-  ============================================================ */
   const LETTER_WORDS = {
     ru: [
       { l:'А', w:'АРБУЗ',   s:'арбуз',    e:'🍉', lvl:1 },
@@ -727,7 +728,6 @@
       { l:'Z', w:'ZEBRA',      s:'zebra',      e:'🦓', lvl:3 }
     ],
     tt: [
-      // lvl 1 — частые и понятные
       { l:'А', w:'АЛМА',    s:'алма',   e:'🍎', lvl:1 },
       { l:'Ә', w:'ӘНИ',     s:'әни',    e:'👩', lvl:1 },
       { l:'Б', w:'БАЛЫК',   s:'балык',  e:'🐟', lvl:1 },
@@ -741,7 +741,6 @@
       { l:'Т', w:'ТАУ',     s:'тау',    e:'⛰️', lvl:1 },
       { l:'У', w:'УРМАН',   s:'урман',  e:'🌲', lvl:1 },
       { l:'Э', w:'ЭТ',      s:'эт',     e:'🐶', lvl:1 },
-      // lvl 2 — средние
       { l:'В', w:'ВАГОН',   s:'вагон',  e:'🚃', lvl:2 },
       { l:'З', w:'ЗӘЙТҮН',  s:'зәйтүн', e:'🫒', lvl:2 },
       { l:'Й', w:'ЙОЛДЫЗ',  s:'йолдыз', e:'⭐', lvl:2 },
@@ -754,7 +753,6 @@
       { l:'Х', w:'ХӘРЕФ',   s:'хәреф',  e:'🔤', lvl:2 },
       { l:'Ч', w:'ЧИЯ',     s:'чия',    e:'🍒', lvl:2 },
       { l:'Ш', w:'ШӘҺӘР',   s:'шәһәр',  e:'🏙️', lvl:2 },
-      // lvl 3 — редкие буквы
       { l:'Җ', w:'ҖИЛ',     s:'җил',    e:'💨', lvl:3 },
       { l:'Ң', w:'ҖЫЛАН',   s:'җылан',  e:'🐍', lvl:3 },
       { l:'Ү', w:'ҮГЕЗ',    s:'үгез',   e:'🐂', lvl:3 },
@@ -879,6 +877,10 @@
   const modalEl   = document.getElementById('settingsModal');
   const milestoneEl = document.getElementById('milestoneBanner');
 
+  // Определяем iOS один раз — используется в speak()
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
   let lang = 'ru';
   try {
     const s = localStorage.getItem('gameLang');
@@ -898,7 +900,6 @@
     try {
       const raw = localStorage.getItem(PROGRESS_KEY);
       if (!raw) {
-        // миграция со старой v2 — пробуем восстановить ru/en
         const old = localStorage.getItem('game_progress_v2');
         if (old) {
           const d = JSON.parse(old);
@@ -942,9 +943,12 @@
   try { const nm = localStorage.getItem('numbersMode'); if (nm === 'count' || nm === 'listen') numbersMode = nm; } catch (e) {}
 
   /* ============================================================
-     WEB AUDIO
+     WEB AUDIO + разблокировка speechSynthesis для iOS
   ============================================================ */
-  let audioCtx = null, audioUnlocked = false;
+  let audioCtx = null;
+  let audioUnlocked = false;
+  let speechUnlocked = false;
+
   function getCtx() {
     if (!audioCtx) {
       try { const AC = window.AudioContext || window.webkitAudioContext; audioCtx = new AC(); }
@@ -952,8 +956,23 @@
     }
     return audioCtx;
   }
+
   function unlockAudio() {
-    const ctx = getCtx(); if (!ctx) return;
+    // 1. Разблокировка speechSynthesis (iOS требует speech в жесте)
+    if (synth && !speechUnlocked) {
+      speechUnlocked = true;
+      try {
+        const u = new SpeechSynthesisUtterance(' ');
+        u.volume = 0.01;
+        u.lang = lang === 'en' ? 'en-US' : lang === 'tt' ? 'tt-RU' : 'ru-RU';
+        if (nativeVoice) u.voice = nativeVoice;
+        synth.speak(u);
+      } catch (e) {}
+    }
+
+    // 2. Разблокировка AudioContext
+    const ctx = getCtx();
+    if (!ctx) return;
     if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
     if (audioUnlocked) return;
     audioUnlocked = true;
@@ -963,6 +982,7 @@
       src.buffer = buf; src.connect(ctx.destination); src.start(0);
     } catch (e) {}
   }
+
   function tone(freq, startTime, duration, volume, type) {
     const ctx = getCtx(); if (!ctx) return;
     const osc = ctx.createOscillator(), gain = ctx.createGain();
@@ -1014,7 +1034,6 @@
     try { all = synth.getVoices() || []; } catch (e) { return; }
     const langPrefix = lang === 'en' ? 'en' : lang === 'tt' ? 'tt' : 'ru';
     let matches = all.filter(v => (v.lang || '').toLowerCase().indexOf(langPrefix) === 0);
-    // fallback для татарского: если tt-голоса нет — возьмём ru
     if (!matches.length && lang === 'tt') {
       matches = all.filter(v => (v.lang || '').toLowerCase().indexOf('ru') === 0);
     }
@@ -1116,10 +1135,12 @@
   function speak(text, onEnd) {
     if (!text) { if (onEnd) try{onEnd()}catch(e){} return; }
     stopAllSpeech();
-    // Для татарского Google TTS не поддерживает язык — только native/RHVoice
-    if (lang === 'tt') { speakNative(text, onEnd); return; }
-    if (voiceMode === 'native') speakNative(text, onEnd);
-    else speakGoogle(text, onEnd);
+    // На iOS Google TTS не работает — сразу native
+    if (voiceMode === 'native' || lang === 'tt' || isIOS) {
+      speakNative(text, onEnd);
+      return;
+    }
+    speakGoogle(text, onEnd);
   }
 
   /* ============================================================
@@ -1158,7 +1179,6 @@
     document.getElementById('numbersBadge').textContent = '⭐ ' + pg().stars.numbers;
   }
 
-  // Получить данные картинки для текущего языка (с генерацией вопроса для tt)
   function getPictureData(item, lk) {
     const d = item[lk];
     if (!d) return null;
@@ -1264,7 +1284,10 @@
     const myGen = ++roundGeneration;
     if (g.timer) { clearTimeout(g.timer); g.timer = null; }
 
+    let nextScheduled = false;
     function goNext() {
+      if (nextScheduled) return;
+      nextScheduled = true;
       if (myGen !== roundGeneration) return;
       if (!g.locked) return;
       g.locked = false;
@@ -1278,11 +1301,23 @@
       speak(extraSpeech, function () {
         if (myGen !== roundGeneration) return;
         if (g.timer) clearTimeout(g.timer);
-        g.timer = setTimeout(goNext, 600);
+        g.timer = setTimeout(goNext, 250);
       });
-      g.timer = setTimeout(goNext, 6000);
+      // Watchdog: если через 1500 мс речь не идёт — не ждём onend, переходим
+      setTimeout(function () {
+        if (myGen !== roundGeneration) return;
+        if (nextScheduled) return;
+        const isSpeaking = (synth && synth.speaking) ||
+                           (currentTtsAudio && !currentTtsAudio.paused && !currentTtsAudio.ended);
+        if (!isSpeaking) {
+          if (g.timer) clearTimeout(g.timer);
+          g.timer = setTimeout(goNext, 250);
+        }
+      }, 1500);
+      // Абсолютный защитный таймер
+      g.timer = setTimeout(goNext, 4000);
     } else {
-      g.timer = setTimeout(goNext, 1500);
+      g.timer = setTimeout(goNext, 1200);
     }
   }
   function onWrong(name, el, retryQuestion) {
@@ -1312,9 +1347,6 @@
     else if (name === 'numbers') startNumbersRound();
   }
 
-  /* ============================================================
-     ИГРА «КАРТИНКИ»
-  ============================================================ */
   function startAnimalsRound() {
     const g = games.animals;
     const pool = shuffle(PICTURES.slice()).slice(0, 4);
@@ -1352,9 +1384,6 @@
     else onWrong('animals', el);
   }
 
-  /* ============================================================
-     ИГРА «БУКВЫ»
-  ============================================================ */
   function startLettersRound() {
     const g = games.letters;
     const pool = getLettersPool(pg().stars.letters);
@@ -1434,9 +1463,6 @@
     } else onWrong('letters', el);
   }
 
-  /* ============================================================
-     ИГРА «ПРОПУЩЕННАЯ»
-  ============================================================ */
   function startMissingRound() {
     const g = games.missing;
     const pool = getLettersPool(pg().stars.missing);
@@ -1509,9 +1535,6 @@
     } else onWrong('missing', el);
   }
 
-  /* ============================================================
-     ИГРА «ЦИФРЫ»
-  ============================================================ */
   function updateNumbersModeBtn() {
     const btn = document.getElementById('numbersModeBtn');
     if (!btn) return;
@@ -1598,9 +1621,6 @@
     }
   }
 
-  /* ============================================================
-     КОНФЕТТИ
-  ============================================================ */
   function burstConfetti(el) {
     const rect = el.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
@@ -1624,9 +1644,6 @@
     }
   }
 
-  /* ============================================================
-     МОДАЛКА
-  ============================================================ */
   function refreshSettingsUI() {
     const s = L().settings;
     const voiceBtn = document.getElementById('voiceToggle');
@@ -1639,9 +1656,6 @@
   function openSettings() { refreshSettingsUI(); modalEl.classList.add('active'); }
   function closeSettings() { modalEl.classList.remove('active'); }
 
-  /* ============================================================
-     ОБРАБОТЧИКИ
-  ============================================================ */
   document.querySelectorAll('.menu-card').forEach(btn => {
     btn.addEventListener('click', () => startGame(btn.dataset.game));
   });
@@ -1669,6 +1683,7 @@
       lang = newLang;
       try { localStorage.setItem('gameLang', lang); } catch (e) {}
       stopAllSpeech();
+      speechUnlocked = false;
       backToMenu();
       applyLanguage();
       pickBestVoice();
