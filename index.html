@@ -40,8 +40,8 @@
   .menu-screen{ align-items: center; justify-content: center; }
   .menu-title{
     font-size: clamp(1.3rem, 5.5vmin, 2.6rem);
-    color: #c43e8e;
-    text-shadow: 0 2px 0 #fff, 0 4px 10px rgba(196,62,142,.25);
+    color: #5b3cbf;
+    text-shadow: 0 2px 0 #fff, 0 4px 12px rgba(91,60,191,.28);
     margin: 0 0 2vmin 0; text-align: center; font-weight: 900; letter-spacing: 1px;
   }
   .menu-buttons{
@@ -104,10 +104,24 @@
   }
 
   /* ===== ШАПКА ИГРЫ ===== */
+  /* Заголовок сверху на всю ширину, кнопки — на второй строке */
   .header{
-    flex: 0 0 auto; display: flex;
-    align-items: center; gap: clamp(4px, 1.4vw, 10px);
-    flex-wrap: wrap; justify-content: center;
+    flex: 0 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(4px, 1.2vw, 8px);
+  }
+  .title{
+    flex: 1 0 100%;
+    order: -1;
+    margin: 0;
+    text-align: center;
+    font-size: clamp(.95rem, 3.5vw, 1.45rem);
+    color: #c43e8e;
+    text-shadow: 0 2px 0 #fff, 0 4px 10px rgba(196,62,142,.2);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .icon-btn{
     flex: 0 0 auto;
@@ -142,14 +156,6 @@
     0%{ transform: scale(1); }
     50%{ transform: scale(1.25) rotate(-3deg); }
     100%{ transform: scale(1); }
-  }
-  .title{
-    flex: 1 1 auto; min-width: 0; margin: 0;
-    text-align: center;
-    font-size: clamp(.95rem, 3.5vw, 1.45rem);
-    color: #c43e8e;
-    text-shadow: 0 2px 0 #fff, 0 4px 10px rgba(196,62,142,.2);
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
 
   /* ===== ПРОМПТ ===== */
@@ -253,7 +259,7 @@
     position: relative;
     display: flex; align-items: center; justify-content: center;
     flex-direction: column;
-    gap: 2px; padding: 4px; border: 0;
+    gap: 0; padding: 4px; border: 0;
     border-radius: clamp(14px, 3vmin, 32px);
     font-family: inherit; color: #fff;
     cursor: pointer; overflow: hidden;
@@ -268,16 +274,19 @@
     transition: transform .1s ease;
   }
   .card:active{ transform: scale(.96); }
+  /* Эмодзи на карточках в игре «Картинки» — крупнее */
   .card .emoji{
-    font-size: clamp(2.4rem, 23vmin, 8.5rem);
+    font-size: clamp(3rem, 28vmin, 11rem);
     line-height: 1; pointer-events: none;
     filter: drop-shadow(0 4px 6px rgba(0,0,0,.18));
   }
+  /* Подпись под эмодзи — чуть меньше, чтобы не мешать эмодзи */
   .card .label{
-    font-size: clamp(.75rem, 3.2vmin, 1.5rem);
+    font-size: clamp(.6rem, 2.6vmin, 1.15rem);
     font-weight: 800; letter-spacing: .5px;
     pointer-events: none; opacity: .95;
     text-shadow: 0 2px 4px rgba(0,0,0,.35);
+    margin-top: -2px;
   }
   .card-letter{
     font-size: clamp(3.5rem, 24vmin, 12rem);
@@ -431,6 +440,7 @@
     .prompt-word{ font-size: clamp(1.1rem, 4.5vmin, 2rem); }
     .card-letter{ font-size: clamp(3.5rem, 25vmin, 10rem); }
     .card-number{ font-size: clamp(4rem, 27vmin, 11rem); }
+    .card .emoji{ font-size: clamp(3rem, 28vmin, 11rem); }
   }
 </style>
 </head>
@@ -470,10 +480,10 @@
 <!-- ===== КАРТИНКИ ===== -->
 <div class="screen" id="animalsScreen">
   <header class="header">
+    <h1 class="title">🖼️ Найди картинку!</h1>
     <button class="icon-btn" data-action="home" type="button" aria-label="В меню">🏠</button>
     <div class="score" id="animalsScore">⭐ 0</div>
     <div class="streak" id="animalsStreak">🔥 0</div>
-    <h1 class="title">🖼️ Найди картинку!</h1>
     <button class="icon-btn" data-action="skip" data-game="animals" type="button" aria-label="Пропустить">⏭</button>
     <button class="icon-btn" data-action="repeat" data-game="animals" type="button" aria-label="Повторить">🔁</button>
   </header>
@@ -483,10 +493,10 @@
 <!-- ===== БУКВЫ ===== -->
 <div class="screen" id="lettersScreen">
   <header class="header">
+    <h1 class="title">🔤 Найди букву!</h1>
     <button class="icon-btn" data-action="home" type="button" aria-label="В меню">🏠</button>
     <div class="score" id="lettersScore">⭐ 0</div>
     <div class="streak" id="lettersStreak">🔥 0</div>
-    <h1 class="title">🔤 Найди букву!</h1>
     <button class="icon-btn" data-action="skip" data-game="letters" type="button" aria-label="Пропустить">⏭</button>
     <button class="icon-btn" data-action="repeat" data-game="letters" type="button" aria-label="Повторить">🔁</button>
   </header>
@@ -500,10 +510,10 @@
 <!-- ===== ПРОПУЩЕННАЯ ===== -->
 <div class="screen" id="missingScreen">
   <header class="header">
+    <h1 class="title">🔍 Буква пропала!</h1>
     <button class="icon-btn" data-action="home" type="button" aria-label="В меню">🏠</button>
     <div class="score" id="missingScore">⭐ 0</div>
     <div class="streak" id="missingStreak">🔥 0</div>
-    <h1 class="title">🔍 Буква пропала!</h1>
     <button class="icon-btn" data-action="skip" data-game="missing" type="button" aria-label="Пропустить">⏭</button>
     <button class="icon-btn" data-action="repeat" data-game="missing" type="button" aria-label="Повторить">🔁</button>
   </header>
@@ -517,10 +527,10 @@
 <!-- ===== ЦИФРЫ ===== -->
 <div class="screen" id="numbersScreen">
   <header class="header">
+    <h1 class="title">🔢 Найди цифру!</h1>
     <button class="icon-btn" data-action="home" type="button" aria-label="В меню">🏠</button>
     <div class="score" id="numbersScore">⭐ 0</div>
     <div class="streak" id="numbersStreak">🔥 0</div>
-    <h1 class="title">🔢 Найди цифру!</h1>
     <button class="icon-btn" id="numbersModeBtn" type="button" aria-label="Переключить режим" title="Режим">📊</button>
     <button class="icon-btn" data-action="skip" data-game="numbers" type="button" aria-label="Пропустить">⏭</button>
     <button class="icon-btn" data-action="repeat" data-game="numbers" type="button" aria-label="Повторить">🔁</button>
