@@ -41,13 +41,15 @@
     position: absolute;
     top: calc(env(safe-area-inset-top, 0px) + var(--pad));
     right: calc(env(safe-area-inset-right, 0px) + var(--pad));
-    display: flex; gap: 6px; z-index: 10;
+    display: flex; gap: 5px; z-index: 10;
+    flex-wrap: wrap; justify-content: flex-end;
+    max-width: calc(100vw - 20px);
   }
   .lang-btn{
     font-family: inherit;
-    font-size: clamp(.8rem, 2.6vmin, 1.05rem);
+    font-size: clamp(.75rem, 2.4vmin, 1rem);
     font-weight: 800;
-    padding: 7px 12px;
+    padding: 6px 11px;
     border: 2px solid rgba(255,255,255,.8);
     border-radius: 999px;
     background: rgba(255,255,255,.55);
@@ -59,6 +61,8 @@
   }
   .lang-btn.active{ background: #5b3cbf; color: #fff; border-color: #5b3cbf; }
   .lang-btn:active{ transform: scale(.95); }
+  .lang-btn.tt{ color: #1e8e4e; border-color: rgba(30,142,78,.7); }
+  .lang-btn.tt.active{ background: #27ae60; color: #fff; border-color: #27ae60; }
 
   .menu-title{
     font-size: clamp(1.4rem, 6vmin, 2.9rem);
@@ -460,8 +464,9 @@
 
 <div class="screen menu-screen active" id="menuScreen">
   <div class="lang-row">
-    <button class="lang-btn" data-lang="ru" type="button">🇷🇺 RU</button>
-    <button class="lang-btn" data-lang="en" type="button">🇬🇧 EN</button>
+    <button class="lang-btn" data-lang="ru" type="button">RU</button>
+    <button class="lang-btn" data-lang="en" type="button">EN</button>
+    <button class="lang-btn tt" data-lang="tt" type="button">TT</button>
   </div>
   <h1 class="menu-title" id="menuTitle">🎮 Выбери игру</h1>
   <div class="menu-buttons">
@@ -584,80 +589,83 @@
   'use strict';
 
   /* ============================================================
-     ЯЗЫК: ДАННЫЕ
+     КАРТИНКИ (ru / en / tt)
   ============================================================ */
   const PICTURES = [
-    { e:'🐱', ru:{n:'котик',q:'Найди котика!'},           en:{n:'cat',q:'Find the cat!'} },
-    { e:'🐶', ru:{n:'собачка',q:'Где собачка?'},          en:{n:'dog',q:'Where is the dog?'} },
-    { e:'🐮', ru:{n:'корова',q:'Найди корову!'},          en:{n:'cow',q:'Find the cow!'} },
-    { e:'🐸', ru:{n:'лягушка',q:'Где лягушка?'},          en:{n:'frog',q:'Where is the frog?'} },
-    { e:'🐰', ru:{n:'зайка',q:'Найди зайку!'},            en:{n:'bunny',q:'Find the bunny!'} },
-    { e:'🐻', ru:{n:'мишка',q:'Где мишка?'},              en:{n:'bear',q:'Where is the bear?'} },
-    { e:'🦆', ru:{n:'утка',q:'Найди утку!'},              en:{n:'duck',q:'Find the duck!'} },
-    { e:'🐘', ru:{n:'слоник',q:'Где слоник?'},            en:{n:'elephant',q:'Where is the elephant?'} },
-    { e:'🐟', ru:{n:'рыбка',q:'Найди рыбку!'},            en:{n:'fish',q:'Find the fish!'} },
-    { e:'🐔', ru:{n:'курочка',q:'Где курочка?'},          en:{n:'chicken',q:'Where is the chicken?'} },
-    { e:'🦊', ru:{n:'лиса',q:'Найди лису!'},              en:{n:'fox',q:'Find the fox!'} },
-    { e:'🐺', ru:{n:'волк',q:'Где волк?'},                en:{n:'wolf',q:'Where is the wolf?'} },
-    { e:'🦁', ru:{n:'лев',q:'Найди льва!'},               en:{n:'lion',q:'Find the lion!'} },
-    { e:'🐯', ru:{n:'тигр',q:'Где тигр?'},                en:{n:'tiger',q:'Where is the tiger?'} },
-    { e:'🐨', ru:{n:'коала',q:'Найди коалу!'},            en:{n:'koala',q:'Find the koala!'} },
-    { e:'🐼', ru:{n:'панда',q:'Где панда?'},              en:{n:'panda',q:'Where is the panda?'} },
-    { e:'🐴', ru:{n:'лошадка',q:'Найди лошадку!'},        en:{n:'horse',q:'Find the horse!'} },
-    { e:'🐷', ru:{n:'свинка',q:'Где свинка?'},            en:{n:'pig',q:'Where is the pig?'} },
-    { e:'🐑', ru:{n:'овечка',q:'Найди овечку!'},          en:{n:'sheep',q:'Find the sheep!'} },
-    { e:'🐢', ru:{n:'черепаха',q:'Где черепаха?'},        en:{n:'turtle',q:'Where is the turtle?'} },
-    { e:'🦋', ru:{n:'бабочка',q:'Найди бабочку!'},        en:{n:'butterfly',q:'Find the butterfly!'} },
-    { e:'🐝', ru:{n:'пчёлка',q:'Где пчёлка?'},            en:{n:'bee',q:'Where is the bee?'} },
-    { e:'🐬', ru:{n:'дельфин',q:'Найди дельфина!'},       en:{n:'dolphin',q:'Find the dolphin!'} },
-    { e:'🐙', ru:{n:'осьминог',q:'Где осьминог?'},        en:{n:'octopus',q:'Where is the octopus?'} },
-    { e:'🦉', ru:{n:'сова',q:'Найди сову!'},              en:{n:'owl',q:'Find the owl!'} },
-    { e:'🚗', ru:{n:'машинка',q:'Где машинка?'},          en:{n:'car',q:'Where is the car?'} },
-    { e:'🚂', ru:{n:'поезд',q:'Найди поезд!'},            en:{n:'train',q:'Find the train!'} },
-    { e:'✈️', ru:{n:'самолёт',q:'Где самолёт?'},         en:{n:'plane',q:'Where is the plane?'} },
-    { e:'🚁', ru:{n:'вертолёт',q:'Найди вертолёт!'},      en:{n:'helicopter',q:'Find the helicopter!'} },
-    { e:'🚢', ru:{n:'корабль',q:'Где корабль?'},          en:{n:'ship',q:'Where is the ship?'} },
-    { e:'🚲', ru:{n:'велосипед',q:'Найди велосипед!'},    en:{n:'bicycle',q:'Find the bicycle!'} },
-    { e:'🚒', ru:{n:'пожарная',q:'Где пожарная?'},        en:{n:'fire truck',q:'Where is the fire truck?'} },
-    { e:'🚑', ru:{n:'скорая',q:'Найди скорую!'},          en:{n:'ambulance',q:'Find the ambulance!'} },
-    { e:'🍎', ru:{n:'яблоко',q:'Где красное яблоко?'},    en:{n:'apple',q:'Where is the red apple?'} },
-    { e:'🍌', ru:{n:'банан',q:'Найди банан!'},            en:{n:'banana',q:'Find the banana!'} },
-    { e:'🍓', ru:{n:'клубника',q:'Где клубника?'},        en:{n:'strawberry',q:'Where is the strawberry?'} },
-    { e:'🍇', ru:{n:'виноград',q:'Найди виноград!'},      en:{n:'grapes',q:'Find the grapes!'} },
-    { e:'🍊', ru:{n:'апельсин',q:'Где апельсин?'},        en:{n:'orange',q:'Where is the orange?'} },
-    { e:'🍕', ru:{n:'пицца',q:'Найди пиццу!'},            en:{n:'pizza',q:'Find the pizza!'} },
-    { e:'🍔', ru:{n:'бургер',q:'Где бургер?'},            en:{n:'burger',q:'Where is the burger?'} },
-    { e:'🍩', ru:{n:'пончик',q:'Найди пончик!'},          en:{n:'donut',q:'Find the donut!'} },
-    { e:'🍪', ru:{n:'печенье',q:'Где печенье?'},          en:{n:'cookie',q:'Where is the cookie?'} },
-    { e:'🍰', ru:{n:'торт',q:'Найди торт!'},              en:{n:'cake',q:'Find the cake!'} },
-    { e:'🍦', ru:{n:'мороженое',q:'Где мороженое?'},      en:{n:'ice cream',q:'Where is the ice cream?'} },
-    { e:'🥕', ru:{n:'морковка',q:'Найди морковку!'},      en:{n:'carrot',q:'Find the carrot!'} },
-    { e:'☀️', ru:{n:'солнце',q:'Где жёлтое солнце?'},    en:{n:'sun',q:'Where is the yellow sun?'} },
-    { e:'⭐', ru:{n:'звёздочка',q:'Найди звёздочку!'},    en:{n:'star',q:'Find the star!'} },
-    { e:'🌸', ru:{n:'цветок',q:'Где цветочек?'},          en:{n:'flower',q:'Where is the flower?'} },
-    { e:'🌻', ru:{n:'подсолнух',q:'Найди подсолнух!'},    en:{n:'sunflower',q:'Find the sunflower!'} },
-    { e:'🌳', ru:{n:'дерево',q:'Где дерево?'},            en:{n:'tree',q:'Where is the tree?'} },
-    { e:'🌲', ru:{n:'ёлочка',q:'Найди ёлочку!'},          en:{n:'fir tree',q:'Find the fir tree!'} },
-    { e:'🌈', ru:{n:'радуга',q:'Где радуга?'},            en:{n:'rainbow',q:'Where is the rainbow?'} },
-    { e:'🌙', ru:{n:'луна',q:'Найди луну!'},              en:{n:'moon',q:'Find the moon!'} },
-    { e:'🎈', ru:{n:'шарик',q:'Найди шарик!'},            en:{n:'balloon',q:'Find the balloon!'} },
-    { e:'🎁', ru:{n:'подарок',q:'Где подарок?'},          en:{n:'gift',q:'Where is the gift?'} },
-    { e:'📚', ru:{n:'книга',q:'Найди книгу!'},            en:{n:'book',q:'Find the book!'} },
-    { e:'✏️', ru:{n:'карандаш',q:'Где карандаш?'},       en:{n:'pencil',q:'Where is the pencil?'} },
-    { e:'🎨', ru:{n:'краски',q:'Найди краски!'},          en:{n:'paints',q:'Find the paints!'} },
-    { e:'🎸', ru:{n:'гитара',q:'Где гитара?'},            en:{n:'guitar',q:'Where is the guitar?'} },
-    { e:'🥁', ru:{n:'барабан',q:'Найди барабан!'},        en:{n:'drum',q:'Find the drum!'} },
-    { e:'🧸', ru:{n:'мишка',q:'Где мишка?'},              en:{n:'teddy bear',q:'Where is the teddy bear?'} },
-    { e:'🎩', ru:{n:'шляпа',q:'Найди шляпу!'},            en:{n:'hat',q:'Find the hat!'} },
-    { e:'👓', ru:{n:'очки',q:'Где очки?'},                en:{n:'glasses',q:'Where are the glasses?'} },
-    { e:'👟', ru:{n:'кроссовок',q:'Найди кроссовок!'},    en:{n:'sneaker',q:'Find the sneaker!'} },
-    { e:'⏰', ru:{n:'будильник',q:'Где будильник?'},      en:{n:'alarm clock',q:'Where is the alarm clock?'} },
-    { e:'🔑', ru:{n:'ключ',q:'Найди ключ!'},              en:{n:'key',q:'Find the key!'} },
-    { e:'🏰', ru:{n:'замок',q:'Где замок?'},              en:{n:'castle',q:'Where is the castle?'} },
-    { e:'👑', ru:{n:'корона',q:'Найди корону!'},          en:{n:'crown',q:'Find the crown!'} },
-    { e:'💎', ru:{n:'алмаз',q:'Где алмаз?'},              en:{n:'diamond',q:'Where is the diamond?'} }
+    { e:'🐱', ru:{n:'котик',q:'Найди котика!'},           en:{n:'cat',q:'Find the cat!'},                tt:{n:'мәче'} },
+    { e:'🐶', ru:{n:'собачка',q:'Где собачка?'},          en:{n:'dog',q:'Where is the dog?'},            tt:{n:'эт'} },
+    { e:'🐮', ru:{n:'корова',q:'Найди корову!'},          en:{n:'cow',q:'Find the cow!'},                tt:{n:'сыер'} },
+    { e:'🐸', ru:{n:'лягушка',q:'Где лягушка?'},          en:{n:'frog',q:'Where is the frog?'},          tt:{n:'бака'} },
+    { e:'🐰', ru:{n:'зайка',q:'Найди зайку!'},            en:{n:'bunny',q:'Find the bunny!'},            tt:{n:'куян'} },
+    { e:'🐻', ru:{n:'мишка',q:'Где мишка?'},              en:{n:'bear',q:'Where is the bear?'},          tt:{n:'аю'} },
+    { e:'🦆', ru:{n:'утка',q:'Найди утку!'},              en:{n:'duck',q:'Find the duck!'},              tt:{n:'үрдәк'} },
+    { e:'🐘', ru:{n:'слоник',q:'Где слоник?'},            en:{n:'elephant',q:'Where is the elephant?'},  tt:{n:'фил'} },
+    { e:'🐟', ru:{n:'рыбка',q:'Найди рыбку!'},            en:{n:'fish',q:'Find the fish!'},              tt:{n:'балык'} },
+    { e:'🐔', ru:{n:'курочка',q:'Где курочка?'},          en:{n:'chicken',q:'Where is the chicken?'},    tt:{n:'тавык'} },
+    { e:'🦊', ru:{n:'лиса',q:'Найди лису!'},              en:{n:'fox',q:'Find the fox!'},                tt:{n:'төлке'} },
+    { e:'🐺', ru:{n:'волк',q:'Где волк?'},                en:{n:'wolf',q:'Where is the wolf?'},          tt:{n:'бүре'} },
+    { e:'🦁', ru:{n:'лев',q:'Найди льва!'},               en:{n:'lion',q:'Find the lion!'},              tt:{n:'арслан'} },
+    { e:'🐯', ru:{n:'тигр',q:'Где тигр?'},                en:{n:'tiger',q:'Where is the tiger?'},        tt:{n:'юлбарыс'} },
+    { e:'🐨', ru:{n:'коала',q:'Найди коалу!'},            en:{n:'koala',q:'Find the koala!'},            tt:{n:'коала'} },
+    { e:'🐼', ru:{n:'панда',q:'Где панда?'},              en:{n:'panda',q:'Where is the panda?'},        tt:{n:'панда'} },
+    { e:'🐴', ru:{n:'лошадка',q:'Найди лошадку!'},        en:{n:'horse',q:'Find the horse!'},            tt:{n:'ат'} },
+    { e:'🐷', ru:{n:'свинка',q:'Где свинка?'},            en:{n:'pig',q:'Where is the pig?'},            tt:{n:'дуңгыз'} },
+    { e:'🐑', ru:{n:'овечка',q:'Найди овечку!'},          en:{n:'sheep',q:'Find the sheep!'},            tt:{n:'сарык'} },
+    { e:'🐢', ru:{n:'черепаха',q:'Где черепаха?'},        en:{n:'turtle',q:'Where is the turtle?'},      tt:{n:'ташбака'} },
+    { e:'🦋', ru:{n:'бабочка',q:'Найди бабочку!'},        en:{n:'butterfly',q:'Find the butterfly!'},    tt:{n:'күбәләк'} },
+    { e:'🐝', ru:{n:'пчёлка',q:'Где пчёлка?'},            en:{n:'bee',q:'Where is the bee?'},            tt:{n:'корты'} },
+    { e:'🐬', ru:{n:'дельфин',q:'Найди дельфина!'},       en:{n:'dolphin',q:'Find the dolphin!'},        tt:{n:'дельфин'} },
+    { e:'🐙', ru:{n:'осьминог',q:'Где осьминог?'},        en:{n:'octopus',q:'Where is the octopus?'},    tt:{n:'сигез аяк'} },
+    { e:'🦉', ru:{n:'сова',q:'Найди сову!'},              en:{n:'owl',q:'Find the owl!'},                tt:{n:'ябалак'} },
+    { e:'🚗', ru:{n:'машинка',q:'Где машинка?'},          en:{n:'car',q:'Where is the car?'},            tt:{n:'машина'} },
+    { e:'🚂', ru:{n:'поезд',q:'Найди поезд!'},            en:{n:'train',q:'Find the train!'},            tt:{n:'поезд'} },
+    { e:'✈️', ru:{n:'самолёт',q:'Где самолёт?'},         en:{n:'plane',q:'Where is the plane?'},        tt:{n:'очкыч'} },
+    { e:'🚁', ru:{n:'вертолёт',q:'Найди вертолёт!'},      en:{n:'helicopter',q:'Find the helicopter!'},  tt:{n:'вертолёт'} },
+    { e:'🚢', ru:{n:'корабль',q:'Где корабль?'},          en:{n:'ship',q:'Where is the ship?'},          tt:{n:'кораб'} },
+    { e:'🚲', ru:{n:'велосипед',q:'Найди велосипед!'},    en:{n:'bicycle',q:'Find the bicycle!'},        tt:{n:'велосипед'} },
+    { e:'🚒', ru:{n:'пожарная',q:'Где пожарная?'},        en:{n:'fire truck',q:'Where is the fire truck?'}, tt:{n:'янгын машинасы'} },
+    { e:'🚑', ru:{n:'скорая',q:'Найди скорую!'},          en:{n:'ambulance',q:'Find the ambulance!'},    tt:{n:'ашыгыч ярдәм'} },
+    { e:'🍎', ru:{n:'яблоко',q:'Где красное яблоко?'},    en:{n:'apple',q:'Where is the red apple?'},    tt:{n:'алма'} },
+    { e:'🍌', ru:{n:'банан',q:'Найди банан!'},            en:{n:'banana',q:'Find the banana!'},          tt:{n:'банан'} },
+    { e:'🍓', ru:{n:'клубника',q:'Где клубника?'},        en:{n:'strawberry',q:'Where is the strawberry?'}, tt:{n:'җир җиләге'} },
+    { e:'🍇', ru:{n:'виноград',q:'Найди виноград!'},      en:{n:'grapes',q:'Find the grapes!'},          tt:{n:'йөзем'} },
+    { e:'🍊', ru:{n:'апельсин',q:'Где апельсин?'},        en:{n:'orange',q:'Where is the orange?'},      tt:{n:'әфлисун'} },
+    { e:'🍕', ru:{n:'пицца',q:'Найди пиццу!'},            en:{n:'pizza',q:'Find the pizza!'},            tt:{n:'пицца'} },
+    { e:'🍔', ru:{n:'бургер',q:'Где бургер?'},            en:{n:'burger',q:'Where is the burger?'},      tt:{n:'бургер'} },
+    { e:'🍩', ru:{n:'пончик',q:'Найди пончик!'},          en:{n:'donut',q:'Find the donut!'},            tt:{n:'пончик'} },
+    { e:'🍪', ru:{n:'печенье',q:'Где печенье?'},          en:{n:'cookie',q:'Where is the cookie?'},      tt:{n:'печенье'} },
+    { e:'🍰', ru:{n:'торт',q:'Найди торт!'},              en:{n:'cake',q:'Find the cake!'},              tt:{n:'торт'} },
+    { e:'🍦', ru:{n:'мороженое',q:'Где мороженое?'},      en:{n:'ice cream',q:'Where is the ice cream?'}, tt:{n:'туңдырма'} },
+    { e:'🥕', ru:{n:'морковка',q:'Найди морковку!'},      en:{n:'carrot',q:'Find the carrot!'},          tt:{n:'кишер'} },
+    { e:'☀️', ru:{n:'солнце',q:'Где жёлтое солнце?'},    en:{n:'sun',q:'Where is the yellow sun?'},     tt:{n:'кояш'} },
+    { e:'⭐', ru:{n:'звёздочка',q:'Найди звёздочку!'},    en:{n:'star',q:'Find the star!'},              tt:{n:'йолдыз'} },
+    { e:'🌸', ru:{n:'цветок',q:'Где цветочек?'},          en:{n:'flower',q:'Where is the flower?'},      tt:{n:'чәчәк'} },
+    { e:'🌻', ru:{n:'подсолнух',q:'Найди подсолнух!'},    en:{n:'sunflower',q:'Find the sunflower!'},    tt:{n:'көнбагыш'} },
+    { e:'🌳', ru:{n:'дерево',q:'Где дерево?'},            en:{n:'tree',q:'Where is the tree?'},          tt:{n:'агач'} },
+    { e:'🌲', ru:{n:'ёлочка',q:'Найди ёлочку!'},          en:{n:'fir tree',q:'Find the fir tree!'},      tt:{n:'чыршы'} },
+    { e:'🌈', ru:{n:'радуга',q:'Где радуга?'},            en:{n:'rainbow',q:'Where is the rainbow?'},    tt:{n:'салават күпере'} },
+    { e:'🌙', ru:{n:'луна',q:'Найди луну!'},              en:{n:'moon',q:'Find the moon!'},              tt:{n:'ай'} },
+    { e:'🎈', ru:{n:'шарик',q:'Найди шарик!'},            en:{n:'balloon',q:'Find the balloon!'},        tt:{n:'шар'} },
+    { e:'🎁', ru:{n:'подарок',q:'Где подарок?'},          en:{n:'gift',q:'Where is the gift?'},          tt:{n:'бүләк'} },
+    { e:'📚', ru:{n:'книга',q:'Найди книгу!'},            en:{n:'book',q:'Find the book!'},              tt:{n:'китап'} },
+    { e:'✏️', ru:{n:'карандаш',q:'Где карандаш?'},       en:{n:'pencil',q:'Where is the pencil?'},      tt:{n:'карандаш'} },
+    { e:'🎨', ru:{n:'краски',q:'Найди краски!'},          en:{n:'paints',q:'Find the paints!'},          tt:{n:'буяу'} },
+    { e:'🎸', ru:{n:'гитара',q:'Где гитара?'},            en:{n:'guitar',q:'Where is the guitar?'},      tt:{n:'гитара'} },
+    { e:'🥁', ru:{n:'барабан',q:'Найди барабан!'},        en:{n:'drum',q:'Find the drum!'},              tt:{n:'барабан'} },
+    { e:'🧸', ru:{n:'мишка',q:'Где мишка?'},              en:{n:'teddy bear',q:'Where is the teddy bear?'}, tt:{n:'уенчык аю'} },
+    { e:'🎩', ru:{n:'шляпа',q:'Найди шляпу!'},            en:{n:'hat',q:'Find the hat!'},                tt:{n:'эшләпә'} },
+    { e:'👓', ru:{n:'очки',q:'Где очки?'},                en:{n:'glasses',q:'Where are the glasses?'},   tt:{n:'күзлек'} },
+    { e:'👟', ru:{n:'кроссовок',q:'Найди кроссовок!'},    en:{n:'sneaker',q:'Find the sneaker!'},        tt:{n:'кроссовок'} },
+    { e:'⏰', ru:{n:'будильник',q:'Где будильник?'},      en:{n:'alarm clock',q:'Where is the alarm clock?'}, tt:{n:'будильник'} },
+    { e:'🔑', ru:{n:'ключ',q:'Найди ключ!'},              en:{n:'key',q:'Find the key!'},                tt:{n:'ачкыч'} },
+    { e:'🏰', ru:{n:'замок',q:'Где замок?'},              en:{n:'castle',q:'Where is the castle?'},      tt:{n:'сарай'} },
+    { e:'👑', ru:{n:'корона',q:'Найди корону!'},          en:{n:'crown',q:'Find the crown!'},            tt:{n:'тәҗ'} },
+    { e:'💎', ru:{n:'алмаз',q:'Где алмаз?'},              en:{n:'diamond',q:'Where is the diamond?'},    tt:{n:'алмаз'} }
   ];
 
+  /* ============================================================
+     БУКВЫ (ru / en / tt)
+  ============================================================ */
   const LETTER_WORDS = {
     ru: [
       { l:'А', w:'АРБУЗ',   s:'арбуз',    e:'🍉', lvl:1 },
@@ -717,12 +725,51 @@
       { l:'X', w:'XYLOPHONE',  s:'xylophone',  e:'🎹', lvl:3 },
       { l:'Y', w:'YO-YO',      s:'yo-yo',      e:'🪀', lvl:3 },
       { l:'Z', w:'ZEBRA',      s:'zebra',      e:'🦓', lvl:3 }
+    ],
+    tt: [
+      // lvl 1 — частые и понятные
+      { l:'А', w:'АЛМА',    s:'алма',   e:'🍎', lvl:1 },
+      { l:'Ә', w:'ӘНИ',     s:'әни',    e:'👩', lvl:1 },
+      { l:'Б', w:'БАЛЫК',   s:'балык',  e:'🐟', lvl:1 },
+      { l:'Г', w:'ГӨЛ',     s:'гөл',    e:'🌸', lvl:1 },
+      { l:'Д', w:'ДУС',     s:'дус',    e:'👫', lvl:1 },
+      { l:'Е', w:'ЕЛГА',    s:'елга',   e:'🏞️', lvl:1 },
+      { l:'И', w:'ИПИ',     s:'ипи',    e:'🍞', lvl:1 },
+      { l:'К', w:'КОШ',     s:'кош',    e:'🐦', lvl:1 },
+      { l:'М', w:'МӘЧЕ',    s:'мәче',   e:'🐱', lvl:1 },
+      { l:'С', w:'СУ',      s:'су',     e:'💧', lvl:1 },
+      { l:'Т', w:'ТАУ',     s:'тау',    e:'⛰️', lvl:1 },
+      { l:'У', w:'УРМАН',   s:'урман',  e:'🌲', lvl:1 },
+      { l:'Э', w:'ЭТ',      s:'эт',     e:'🐶', lvl:1 },
+      // lvl 2 — средние
+      { l:'В', w:'ВАГОН',   s:'вагон',  e:'🚃', lvl:2 },
+      { l:'З', w:'ЗӘЙТҮН',  s:'зәйтүн', e:'🫒', lvl:2 },
+      { l:'Й', w:'ЙОЛДЫЗ',  s:'йолдыз', e:'⭐', lvl:2 },
+      { l:'Л', w:'ЛӘЛӘ',    s:'ләлә',   e:'🌷', lvl:2 },
+      { l:'Н', w:'НӘРКӘС',  s:'нәркәс', e:'🌼', lvl:2 },
+      { l:'О', w:'ОЧКЫЧ',   s:'очкыч',  e:'✈️', lvl:2 },
+      { l:'Ө', w:'ӨЙ',      s:'өй',     e:'🏠', lvl:2 },
+      { l:'П', w:'ПӘРӘВЕЗ', s:'пәрәвез',e:'🕸️', lvl:2 },
+      { l:'Р', w:'РӘСЕМ',   s:'рәсем',  e:'🖼️', lvl:2 },
+      { l:'Х', w:'ХӘРЕФ',   s:'хәреф',  e:'🔤', lvl:2 },
+      { l:'Ч', w:'ЧИЯ',     s:'чия',    e:'🍒', lvl:2 },
+      { l:'Ш', w:'ШӘҺӘР',   s:'шәһәр',  e:'🏙️', lvl:2 },
+      // lvl 3 — редкие буквы
+      { l:'Җ', w:'ҖИЛ',     s:'җил',    e:'💨', lvl:3 },
+      { l:'Ң', w:'ҖЫЛАН',   s:'җылан',  e:'🐍', lvl:3 },
+      { l:'Ү', w:'ҮГЕЗ',    s:'үгез',   e:'🐂', lvl:3 },
+      { l:'Ф', w:'ФИЛ',     s:'фил',    e:'🐘', lvl:3 },
+      { l:'Һ', w:'ҺАВА',    s:'һава',   e:'🌬️', lvl:3 },
+      { l:'Ы', w:'ЫЗАН',    s:'ызан',   e:'🌳', lvl:3 },
+      { l:'Ю', w:'ЮЛ',      s:'юл',     e:'🛣️', lvl:3 },
+      { l:'Я', w:'ЯФРАК',   s:'яфрак',  e:'🍃', lvl:3 }
     ]
   };
 
   const PRAISE = {
     ru: ['Молодец!', 'Правильно!', 'Умница!', 'Отлично!', 'Здорово!', 'Супер!'],
-    en: ['Well done!', 'Correct!', 'Great job!', 'Excellent!', 'Awesome!', 'Super!']
+    en: ['Well done!', 'Correct!', 'Great job!', 'Excellent!', 'Awesome!', 'Super!'],
+    tt: ['Афәрин!', 'Дөрес!', 'Яхшы!', 'Бик яхшы!', 'Әйбәт!', 'Супер!']
   };
 
   const LETTER_NAME = {
@@ -735,12 +782,19 @@
     en: {
       'A':'A','B':'B','C':'C','D':'D','E':'E','F':'F','G':'G','H':'H','I':'I','J':'J','K':'K','L':'L','M':'M',
       'N':'N','O':'O','P':'P','Q':'Q','R':'R','S':'S','T':'T','U':'U','V':'V','W':'W','X':'X','Y':'Y','Z':'Z'
+    },
+    tt: {
+      'А':'а','Ә':'ә','Б':'бэ','В':'вэ','Г':'гэ','Д':'дэ','Е':'е','Җ':'җе','З':'зэ','И':'и','Й':'й',
+      'К':'ка','Л':'эль','М':'эм','Н':'эн','Ң':'эң','О':'о','Ө':'ө','П':'пэ','Р':'эр','С':'эс',
+      'Т':'тэ','У':'у','Ү':'ү','Ф':'эф','Х':'ха','Һ':'һэ','Ч':'че','Ш':'ша','Ы':'ы',
+      'Э':'э','Ю':'ю','Я':'я'
     }
   };
 
   const NUMBER_NAME = {
     ru: {0:'ноль',1:'один',2:'два',3:'три',4:'четыре',5:'пять',6:'шесть',7:'семь',8:'восемь',9:'девять',10:'десять'},
-    en: {0:'zero',1:'one',2:'two',3:'three',4:'four',5:'five',6:'six',7:'seven',8:'eight',9:'nine',10:'ten'}
+    en: {0:'zero',1:'one',2:'two',3:'three',4:'four',5:'five',6:'six',7:'seven',8:'eight',9:'nine',10:'ten'},
+    tt: {0:'нуль',1:'бер',2:'ике',3:'өч',4:'дүрт',5:'биш',6:'алты',7:'җиде',8:'сигез',9:'тугыз',10:'ун'}
   };
 
   const COUNT_EMOJIS = ['🍎','⭐','🐟','🌸','🎈','🍓','🐝','🍌','🍇','🦋','🍄','🌻'];
@@ -767,7 +821,8 @@
       correctLetter: 'Буква {l}!',
       correctNumber: 'Это {n}!',
       tryAgain: 'Попробуй ещё раз',
-      tryAgainFull: 'Попробуй ещё раз. {q}'
+      tryAgainFull: 'Попробуй ещё раз. {q}',
+      pictureTemplates: null
     },
     en: {
       menuTitle: '🎮 Choose a game',
@@ -790,7 +845,32 @@
       correctLetter: 'Letter {l}!',
       correctNumber: 'It is {n}!',
       tryAgain: 'Try again',
-      tryAgainFull: 'Try again. {q}'
+      tryAgainFull: 'Try again. {q}',
+      pictureTemplates: null
+    },
+    tt: {
+      menuTitle: '🎮 Уенны сайла',
+      labels: { animals:'Рәсемнәр', letters:'Хәрефләр', missing:'Югалган', numbers:'Саннар' },
+      hints:  { animals:'Дөрес рәсемне тап', letters:'Сүз нинди хәрефтән башлана?', missing:'Нинди хәреф югалган?', numbers:'Күпме? Санны тап!' },
+      titles: { animals:'🖼️ Рәсемне тап!', letters:'🔤 Хәрефне тап!', missing:'🔍 Хәреф югалган!', numbers:'🔢 Санны тап!' },
+      settings: { title:'⚙️ Көйләүләр', voice:'Тавыш', hint:'Хәрефләрдә ярдәм', reset:'Прогрессны бетерү', close:'Ябу',
+                  voiceAuto:'🌐 Табигый', voiceNative:'📴 Система',
+                  hintShow:'👁 Күрсәт', hintHide:'🙈 Яшер',
+                  resetBtn:'🗑 Бетерү', resetConfirm:'Бөтен прогрессны бетерәм?', resetDone:'🗑 Прогресс бетерелде' },
+      toasts: { voiceAuto:'🌐 Табигый тавыш', voiceNative:'📴 Система тавышы',
+                hintOn:'👁 Ярдәм кабынды', hintOff:'🙈 Ярдәм сүндерелде',
+                countMode:'📊 Предметлар саныйбыз', listenMode:'🎧 Санны тыңла' },
+      listenText: 'Санны тыңла!',
+      emptyHint: 'буш 🤷',
+      countQuestion: 'Сана һәм санны тап!',
+      listenTemplates: ['{n} санын тап!', '{n} кайда?', 'Күрсәт: {n}!'],
+      letterTemplates: ['{w} сүзе нинди хәрефтән башлана?', '{w} сүзендә беренче хәреф нинди?', '{w} сүзенең беренче хәрефен тап.'],
+      missingQuestion: 'Беренче хәреф югалган. {w} сүзендә нинди хәреф?',
+      correctLetter: '{l} хәрефе!',
+      correctNumber: 'Бу {n}!',
+      tryAgain: 'Тагын бер тапкыр',
+      tryAgainFull: 'Тагын бер тапкыр. {q}',
+      pictureTemplates: ['Тап: {n}!', '{n} кайда?', 'Күрсәт: {n}!']
     }
   };
 
@@ -802,35 +882,39 @@
   let lang = 'ru';
   try {
     const s = localStorage.getItem('gameLang');
-    if (s === 'ru' || s === 'en') lang = s;
+    if (s === 'ru' || s === 'en' || s === 'tt') lang = s;
   } catch (e) {}
   function L() { return T[lang]; }
 
-  const PROGRESS_KEY = 'game_progress_v2';
+  const PROGRESS_KEY = 'game_progress_v3';
   const GAME_KEYS = ['animals','letters','missing','numbers'];
 
-  let progress = {
-    ru: { stars:{animals:0,letters:0,missing:0,numbers:0}, bestStreak:{animals:0,letters:0,missing:0,numbers:0} },
-    en: { stars:{animals:0,letters:0,missing:0,numbers:0}, bestStreak:{animals:0,letters:0,missing:0,numbers:0} }
-  };
+  function emptyProgress() {
+    return { stars:{animals:0,letters:0,missing:0,numbers:0}, bestStreak:{animals:0,letters:0,missing:0,numbers:0} };
+  }
+
+  let progress = { ru: emptyProgress(), en: emptyProgress(), tt: emptyProgress() };
   function loadProgress() {
     try {
       const raw = localStorage.getItem(PROGRESS_KEY);
       if (!raw) {
-        const old = localStorage.getItem('game_progress_v1');
+        // миграция со старой v2 — пробуем восстановить ru/en
+        const old = localStorage.getItem('game_progress_v2');
         if (old) {
           const d = JSON.parse(old);
-          if (d && d.stars) GAME_KEYS.forEach(k => progress.ru.stars[k] = d.stars[k] || 0);
-          if (d && d.bestStreak) GAME_KEYS.forEach(k => progress.ru.bestStreak[k] = d.bestStreak[k] || 0);
+          ['ru','en'].forEach(lk => {
+            if (d[lk] && d[lk].stars) GAME_KEYS.forEach(k => progress[lk].stars[k] = d[lk].stars[k] || 0);
+            if (d[lk] && d[lk].bestStreak) GAME_KEYS.forEach(k => progress[lk].bestStreak[k] = d[lk].bestStreak[k] || 0);
+          });
           saveProgress();
         }
         return;
       }
       const d = JSON.parse(raw);
-      if (d && d.ru && d.ru.stars) GAME_KEYS.forEach(k => progress.ru.stars[k] = d.ru.stars[k] || 0);
-      if (d && d.ru && d.ru.bestStreak) GAME_KEYS.forEach(k => progress.ru.bestStreak[k] = d.ru.bestStreak[k] || 0);
-      if (d && d.en && d.en.stars) GAME_KEYS.forEach(k => progress.en.stars[k] = d.en.stars[k] || 0);
-      if (d && d.en && d.en.bestStreak) GAME_KEYS.forEach(k => progress.en.bestStreak[k] = d.en.bestStreak[k] || 0);
+      ['ru','en','tt'].forEach(lk => {
+        if (d[lk] && d[lk].stars) GAME_KEYS.forEach(k => progress[lk].stars[k] = d[lk].stars[k] || 0);
+        if (d[lk] && d[lk].bestStreak) GAME_KEYS.forEach(k => progress[lk].bestStreak[k] = d[lk].bestStreak[k] || 0);
+      });
     } catch (e) {}
   }
   function saveProgress() {
@@ -928,8 +1012,12 @@
     if (!synth) return;
     let all = [];
     try { all = synth.getVoices() || []; } catch (e) { return; }
-    const langPrefix = lang === 'en' ? 'en' : 'ru';
-    const matches = all.filter(v => (v.lang || '').toLowerCase().indexOf(langPrefix) === 0);
+    const langPrefix = lang === 'en' ? 'en' : lang === 'tt' ? 'tt' : 'ru';
+    let matches = all.filter(v => (v.lang || '').toLowerCase().indexOf(langPrefix) === 0);
+    // fallback для татарского: если tt-голоса нет — возьмём ru
+    if (!matches.length && lang === 'tt') {
+      matches = all.filter(v => (v.lang || '').toLowerCase().indexOf('ru') === 0);
+    }
     if (!matches.length) { nativeVoice = null; return; }
     const premium = matches.find(v => /premium|enhanced|neural/i.test(v.name));
     if (premium) { nativeVoice = premium; return; }
@@ -938,9 +1026,12 @@
     if (lang === 'ru') {
       const katya = matches.find(v => /katya|катя/i.test(v.name));
       if (katya) { nativeVoice = katya; return; }
-    } else {
+    } else if (lang === 'en') {
       const samantha = matches.find(v => /samantha|siri/i.test(v.name));
       if (samantha) { nativeVoice = samantha; return; }
+    } else if (lang === 'tt') {
+      const talgat = matches.find(v => /талгат|talgat|rhvoice/i.test(v.name));
+      if (talgat) { nativeVoice = talgat; return; }
     }
     const local = matches.find(v => v.localService);
     if (local) { nativeVoice = local; return; }
@@ -968,7 +1059,7 @@
     function finish() { if (called) return; called = true; if (onEnd) try{onEnd()}catch(e){} }
     try {
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = lang === 'en' ? 'en-US' : 'ru-RU';
+      u.lang = lang === 'en' ? 'en-US' : lang === 'tt' ? 'tt-RU' : 'ru-RU';
       if (nativeVoice) u.voice = nativeVoice;
       u.rate = 0.92;
       u.pitch = 1.0;
@@ -1025,6 +1116,8 @@
   function speak(text, onEnd) {
     if (!text) { if (onEnd) try{onEnd()}catch(e){} return; }
     stopAllSpeech();
+    // Для татарского Google TTS не поддерживает язык — только native/RHVoice
+    if (lang === 'tt') { speakNative(text, onEnd); return; }
     if (voiceMode === 'native') speakNative(text, onEnd);
     else speakGoogle(text, onEnd);
   }
@@ -1063,6 +1156,19 @@
     document.getElementById('lettersBadge').textContent = '⭐ ' + pg().stars.letters;
     document.getElementById('missingBadge').textContent = '⭐ ' + pg().stars.missing;
     document.getElementById('numbersBadge').textContent = '⭐ ' + pg().stars.numbers;
+  }
+
+  // Получить данные картинки для текущего языка (с генерацией вопроса для tt)
+  function getPictureData(item, lk) {
+    const d = item[lk];
+    if (!d) return null;
+    if (d.q) return d;
+    const templates = T[lk].pictureTemplates;
+    if (templates && templates.length) {
+      const q = templates[Math.floor(Math.random() * templates.length)].replace('{n}', d.n);
+      return { n: d.n, q: q };
+    }
+    return { n: d.n, q: d.n };
   }
 
   function applyLanguage() {
@@ -1174,7 +1280,6 @@
         if (g.timer) clearTimeout(g.timer);
         g.timer = setTimeout(goNext, 600);
       });
-      // Защитный таймер — если речь зависнет, всё равно продолжим
       g.timer = setTimeout(goNext, 6000);
     } else {
       g.timer = setTimeout(goNext, 1500);
@@ -1214,7 +1319,7 @@
     const g = games.animals;
     const pool = shuffle(PICTURES.slice()).slice(0, 4);
     g.target = randomOf(pool);
-    const data = g.target[lang];
+    const data = getPictureData(g.target, lang);
     g.question = data.q;
     renderAnimalCards(pool);
     speak(g.question);
@@ -1224,7 +1329,7 @@
     board.innerHTML = '';
     const colors = shuffle([0,1,2,3,4,5]).slice(0, 4);
     items.forEach((item, i) => {
-      const data = item[lang];
+      const data = getPictureData(item, lang);
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'card has-label c' + colors[i] + ' in';
@@ -1551,7 +1656,7 @@
       unlockAudio();
       const g = games[btn.dataset.game];
       if (!g) return;
-      if (g.locked) return; // не прерываем похвалу
+      if (g.locked) return;
       if (g.question) speak(g.question);
     });
   });
@@ -1567,7 +1672,8 @@
       backToMenu();
       applyLanguage();
       pickBestVoice();
-      setTimeout(() => speak(lang === 'en' ? 'Hello!' : 'Привет!'), 200);
+      const greetings = { ru: 'Привет!', en: 'Hello!', tt: 'Сәлам!' };
+      setTimeout(() => speak(greetings[lang]), 200);
     });
   });
 
@@ -1587,7 +1693,8 @@
     stopAllSpeech();
     refreshSettingsUI();
     showToast(voiceMode === 'auto' ? L().toasts.voiceAuto : L().toasts.voiceNative);
-    setTimeout(() => speak(lang === 'en' ? 'Hello!' : 'Привет!'), 200);
+    const greetings = { ru: 'Привет!', en: 'Hello!', tt: 'Сәлам!' };
+    setTimeout(() => speak(greetings[lang]), 200);
   });
   document.getElementById('hintToggle').addEventListener('click', () => {
     hintLetters = !hintLetters;
@@ -1597,10 +1704,7 @@
   });
   document.getElementById('resetProgress').addEventListener('click', () => {
     if (!confirm(L().settings.resetConfirm)) return;
-    progress[lang] = {
-      stars: { animals:0, letters:0, missing:0, numbers:0 },
-      bestStreak: { animals:0, letters:0, missing:0, numbers:0 }
-    };
+    progress[lang] = emptyProgress();
     saveProgress();
     updateBadges();
     GAME_KEYS.forEach(updateScoreUI);
