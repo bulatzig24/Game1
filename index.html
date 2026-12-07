@@ -477,4 +477,1515 @@
 
 <div class="screen" id="animalsScreen">
   <header class="header">
-    <h1 class="title" id="
+    <h1 class="title" id="titleAnimals">🖼️ Найди картинку!</h1>
+    <button class="icon-btn" data-action="home" type="button" aria-label="Home">🏠</button>
+    <div class="score" id="animalsScore">⭐ 0</div>
+    <div class="streak" id="animalsStreak">🔥 0</div>
+    <div class="session-progress" id="animalsProgress">0/20</div>
+  </header>
+  <div class="prompt">
+    <div class="prompt-text" id="animalsPromptText"></div>
+  </div>
+  <button class="repeat-big" data-action="repeat" data-game="animals">🔊 Повторить</button>
+  <main class="board" id="animalsBoard"></main>
+</div>
+
+<div class="screen" id="missingScreen">
+  <header class="header">
+    <h1 class="title" id="titleMissing">🔍 Буква пропала!</h1>
+    <button class="icon-btn" data-action="home" type="button" aria-label="Home">🏠</button>
+    <div class="score" id="missingScore">⭐ 0</div>
+    <div class="streak" id="missingStreak">🔥 0</div>
+    <div class="session-progress" id="missingProgress">0/10</div>
+  </header>
+  <div class="prompt">
+    <div class="prompt-emoji" id="missingEmoji">🍉</div>
+    <div class="prompt-word" id="missingWord"></div>
+  </div>
+  <button class="repeat-big" data-action="repeat" data-game="missing">🔊 Повторить</button>
+  <main class="board" id="missingBoard"></main>
+</div>
+
+<div class="screen" id="numbersScreen">
+  <header class="header">
+    <h1 class="title" id="titleNumbers">🔢 Найди цифру!</h1>
+    <button class="icon-btn" data-action="home" type="button" aria-label="Home">🏠</button>
+    <div class="score" id="numbersScore">⭐ 0</div>
+    <div class="streak" id="numbersStreak">🔥 0</div>
+    <div class="session-progress" id="numbersProgress">0/11</div>
+    <button class="icon-btn" id="numbersModeBtn" type="button" aria-label="Mode" title="Mode">📊</button>
+  </header>
+  <div class="numbers-prompt" id="numbersPrompt">
+    <div class="numbers-dots" id="numbersDots"></div>
+  </div>
+  <button class="repeat-big" data-action="repeat" data-game="numbers">🔊 Повторить</button>
+  <main class="board" id="numbersBoard"></main>
+</div>
+
+<div class="screen" id="flagsScreen">
+  <header class="header">
+    <h1 class="title" id="titleFlags">🚩 Найди флаг!</h1>
+    <button class="icon-btn" data-action="home" type="button" aria-label="Home">🏠</button>
+    <div class="score" id="flagsScore">⭐ 0</div>
+    <div class="streak" id="flagsStreak">🔥 0</div>
+    <div class="session-progress" id="flagsProgress">0/20</div>
+    <button class="icon-btn" id="flagsModeBtn" type="button" aria-label="Mode" title="Mode">📊</button>
+  </header>
+  <div class="prompt" id="flagsPrompt">
+    <div class="prompt-flag" id="flagsPromptFlag" style="display:none;">🇷🇺</div>
+    <div class="prompt-text" id="flagsPromptText"></div>
+  </div>
+  <button class="repeat-big" data-action="repeat" data-game="flags">🔊 Повторить</button>
+  <main class="board" id="flagsBoard"></main>
+</div>
+
+<div class="screen" id="oddScreen">
+  <header class="header">
+    <h1 class="title" id="titleOdd">🧠 Что лишнее?</h1>
+    <button class="icon-btn" data-action="home" type="button" aria-label="Home">🏠</button>
+    <div class="score" id="oddScore">⭐ 0</div>
+    <div class="streak" id="oddStreak">🔥 0</div>
+    <div class="session-progress" id="oddProgress">0/10</div>
+  </header>
+  <button class="repeat-big" data-action="repeat" data-game="odd">🔊 Повторить</button>
+  <main class="board" id="oddBoard"></main>
+</div>
+
+<div class="screen" id="statsScreen">
+  <header class="header">
+    <h1 class="title" id="titleStats">🎉 Готово!</h1>
+  </header>
+  <div class="stats-content">
+    <div class="stats-emoji" id="statsEmoji">🏆</div>
+    <h2 class="stats-title" id="statsGameName">Картинки</h2>
+    <div class="stats-row">🎯 Пройдено: <b id="statsCorrect">0</b></div>
+    <div class="stats-row">❌ Ошибок: <b id="statsErrors">0</b></div>
+    <div class="stats-row">⏱ Время: <b id="statsTime">0:00</b></div>
+    <div class="stats-buttons">
+      <button class="stats-btn replay" id="statsReplay" type="button">🔁 Играть снова</button>
+      <button class="stats-btn home" id="statsHome" type="button">🏠 В меню</button>
+    </div>
+  </div>
+</div>
+
+<div class="fx" id="fx"></div>
+<button class="icon-btn" data-action="settings" type="button" aria-label="Settings"
+        style="position:fixed;right:calc(env(safe-area-inset-right,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 8px);opacity:.6;z-index:100;">⚙️</button>
+
+<div class="milestone-banner" id="milestoneBanner"></div>
+
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal">
+    <h2 id="modalTitle">⚙️ Настройки</h2>
+    <div class="setting-row">
+      <span id="voiceLabel">Голос</span>
+      <button class="setting-btn" id="voiceToggle" type="button">🌐 Естественный</button>
+    </div>
+    <div class="setting-row">
+      <span id="hintLabel">Подсказка в буквах</span>
+      <button class="setting-btn" id="hintToggle" type="button">👁 Показывать</button>
+    </div>
+    <div class="setting-row">
+      <span id="resetLabel">Сбросить прогресс</span>
+      <button class="setting-btn danger" id="resetProgress" type="button">🗑 Сбросить</button>
+    </div>
+    <button class="modal-close" id="modalClose" type="button">Закрыть</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  const PICTURES = [
+    { e:'🐱', ru:{n:'котик',q:'Найди котика!'},           en:{n:'cat',q:'Find the cat!'},                tt:{n:'мәче'} },
+    { e:'🐶', ru:{n:'собачка',q:'Где собачка?'},          en:{n:'dog',q:'Where is the dog?'},            tt:{n:'эт'} },
+    { e:'🐮', ru:{n:'корова',q:'Найди корову!'},          en:{n:'cow',q:'Find the cow!'},                tt:{n:'сыер'} },
+    { e:'🐸', ru:{n:'лягушка',q:'Где лягушка?'},          en:{n:'frog',q:'Where is the frog?'},          tt:{n:'бака'} },
+    { e:'🐰', ru:{n:'зайка',q:'Найди зайку!'},            en:{n:'bunny',q:'Find the bunny!'},            tt:{n:'куян'} },
+    { e:'🐻', ru:{n:'мишка',q:'Где мишка?'},              en:{n:'bear',q:'Where is the bear?'},          tt:{n:'аю'} },
+    { e:'🦆', ru:{n:'утка',q:'Найди утку!'},              en:{n:'duck',q:'Find the duck!'},              tt:{n:'үрдәк'} },
+    { e:'🐘', ru:{n:'слоник',q:'Где слоник?'},            en:{n:'elephant',q:'Where is the elephant?'},  tt:{n:'фил'} },
+    { e:'🐟', ru:{n:'рыбка',q:'Найди рыбку!'},            en:{n:'fish',q:'Find the fish!'},              tt:{n:'балык'} },
+    { e:'🐔', ru:{n:'курочка',q:'Где курочка?'},          en:{n:'chicken',q:'Where is the chicken?'},    tt:{n:'тавык'} },
+    { e:'🦊', ru:{n:'лиса',q:'Найди лису!'},              en:{n:'fox',q:'Find the fox!'},                tt:{n:'төлке'} },
+    { e:'🐺', ru:{n:'волк',q:'Где волк?'},                en:{n:'wolf',q:'Where is the wolf?'},          tt:{n:'бүре'} },
+    { e:'🦁', ru:{n:'лев',q:'Найди льва!'},               en:{n:'lion',q:'Find the lion!'},              tt:{n:'арслан'} },
+    { e:'🐯', ru:{n:'тигр',q:'Где тигр?'},                en:{n:'tiger',q:'Where is the tiger?'},        tt:{n:'юлбарыс'} },
+    { e:'🐨', ru:{n:'коала',q:'Найди коалу!'},            en:{n:'koala',q:'Find the koala!'},            tt:{n:'коала'} },
+    { e:'🐼', ru:{n:'панда',q:'Где панда?'},              en:{n:'panda',q:'Where is the panda?'},        tt:{n:'панда'} },
+    { e:'🐴', ru:{n:'лошадка',q:'Найди лошадку!'},        en:{n:'horse',q:'Find the horse!'},            tt:{n:'ат'} },
+    { e:'🐷', ru:{n:'свинка',q:'Где свинка?'},            en:{n:'pig',q:'Where is the pig?'},            tt:{n:'дуңгыз'} },
+    { e:'🐑', ru:{n:'овечка',q:'Найди овечку!'},          en:{n:'sheep',q:'Find the sheep!'},            tt:{n:'сарык'} },
+    { e:'🐢', ru:{n:'черепаха',q:'Где черепаха?'},        en:{n:'turtle',q:'Where is the turtle?'},      tt:{n:'ташбака'} },
+    { e:'🦋', ru:{n:'бабочка',q:'Найди бабочку!'},        en:{n:'butterfly',q:'Find the butterfly!'},    tt:{n:'күбәләк'} },
+    { e:'🐝', ru:{n:'пчёлка',q:'Где пчёлка?'},            en:{n:'bee',q:'Where is the bee?'},            tt:{n:'бал корты'} },
+    { e:'🐬', ru:{n:'дельфин',q:'Найди дельфина!'},       en:{n:'dolphin',q:'Find the dolphin!'},        tt:{n:'дельфин'} },
+    { e:'🐙', ru:{n:'осьминог',q:'Где осьминог?'},        en:{n:'octopus',q:'Where is the octopus?'},    tt:{n:'сигез аяк'} },
+    { e:'🦉', ru:{n:'сова',q:'Найди сову!'},              en:{n:'owl',q:'Find the owl!'},                tt:{n:'ябалак'} },
+    { e:'🚗', ru:{n:'машинка',q:'Где машинка?'},          en:{n:'car',q:'Where is the car?'},            tt:{n:'машина'} },
+    { e:'🚂', ru:{n:'поезд',q:'Найди поезд!'},            en:{n:'train',q:'Find the train!'},            tt:{n:'поезд'} },
+    { e:'✈️', ru:{n:'самолёт',q:'Где самолёт?'},         en:{n:'plane',q:'Where is the plane?'},        tt:{n:'очкыч'} },
+    { e:'🚁', ru:{n:'вертолёт',q:'Найди вертолёт!'},      en:{n:'helicopter',q:'Find the helicopter!'},  tt:{n:'вертолёт'} },
+    { e:'🚢', ru:{n:'корабль',q:'Где корабль?'},          en:{n:'ship',q:'Where is the ship?'},          tt:{n:'кораб'} },
+    { e:'🚲', ru:{n:'велосипед',q:'Найди велосипед!'},    en:{n:'bicycle',q:'Find the bicycle!'},        tt:{n:'велосипед'} },
+    { e:'🚒', ru:{n:'пожарная',q:'Где пожарная?'},        en:{n:'fire truck',q:'Where is the fire truck?'}, tt:{n:'янгын машинасы'} },
+    { e:'🚑', ru:{n:'скорая',q:'Найди скорую!'},          en:{n:'ambulance',q:'Find the ambulance!'},    tt:{n:'ашыгыч ярдәм'} },
+    { e:'🍎', ru:{n:'яблоко',q:'Где красное яблоко?'},    en:{n:'apple',q:'Where is the red apple?'},    tt:{n:'алма'} },
+    { e:'🍌', ru:{n:'банан',q:'Найди банан!'},            en:{n:'banana',q:'Find the banana!'},          tt:{n:'банан'} },
+    { e:'🍓', ru:{n:'клубника',q:'Где клубника?'},        en:{n:'strawberry',q:'Where is the strawberry?'}, tt:{n:'җир җиләге'} },
+    { e:'🍇', ru:{n:'виноград',q:'Найди виноград!'},      en:{n:'grapes',q:'Find the grapes!'},          tt:{n:'йөзем'} },
+    { e:'🍊', ru:{n:'апельсин',q:'Где апельсин?'},        en:{n:'orange',q:'Where is the orange?'},      tt:{n:'әфлисун'} },
+    { e:'🍕', ru:{n:'пицца',q:'Найди пиццу!'},            en:{n:'pizza',q:'Find the pizza!'},            tt:{n:'пицца'} },
+    { e:'🍔', ru:{n:'бургер',q:'Где бургер?'},            en:{n:'burger',q:'Where is the burger?'},      tt:{n:'бургер'} },
+    { e:'🍩', ru:{n:'пончик',q:'Найди пончик!'},          en:{n:'donut',q:'Find the donut!'},            tt:{n:'пончик'} },
+    { e:'🍪', ru:{n:'печенье',q:'Где печенье?'},          en:{n:'cookie',q:'Where is the cookie?'},      tt:{n:'печенье'} },
+    { e:'🍰', ru:{n:'торт',q:'Найди торт!'},              en:{n:'cake',q:'Find the cake!'},              tt:{n:'торт'} },
+    { e:'🍦', ru:{n:'мороженое',q:'Где мороженое?'},      en:{n:'ice cream',q:'Where is the ice cream?'}, tt:{n:'туңдырма'} },
+    { e:'🥕', ru:{n:'морковка',q:'Найди морковку!'},      en:{n:'carrot',q:'Find the carrot!'},          tt:{n:'кишер'} },
+    { e:'☀️', ru:{n:'солнце',q:'Где жёлтое солнце?'},    en:{n:'sun',q:'Where is the yellow sun?'},     tt:{n:'кояш'} },
+    { e:'⭐', ru:{n:'звёздочка',q:'Найди звёздочку!'},    en:{n:'star',q:'Find the star!'},              tt:{n:'йолдыз'} },
+    { e:'🌸', ru:{n:'цветок',q:'Где цветочек?'},          en:{n:'flower',q:'Where is the flower?'},      tt:{n:'чәчәк'} },
+    { e:'🌻', ru:{n:'подсолнух',q:'Найди подсолнух!'},    en:{n:'sunflower',q:'Find the sunflower!'},    tt:{n:'көнбагыш'} },
+    { e:'🌳', ru:{n:'дерево',q:'Где дерево?'},            en:{n:'tree',q:'Where is the tree?'},          tt:{n:'агач'} },
+    { e:'🌲', ru:{n:'ёлочка',q:'Найди ёлочку!'},          en:{n:'fir tree',q:'Find the fir tree!'},      tt:{n:'чыршы'} },
+    { e:'🌈', ru:{n:'радуга',q:'Где радуга?'},            en:{n:'rainbow',q:'Where is the rainbow?'},    tt:{n:'салават күпере'} },
+    { e:'🌙', ru:{n:'луна',q:'Найди луну!'},              en:{n:'moon',q:'Find the moon!'},              tt:{n:'ай'} },
+    { e:'🎈', ru:{n:'шарик',q:'Найди шарик!'},            en:{n:'balloon',q:'Find the balloon!'},        tt:{n:'шар'} },
+    { e:'🎁', ru:{n:'подарок',q:'Где подарок?'},          en:{n:'gift',q:'Where is the gift?'},          tt:{n:'бүләк'} },
+    { e:'📚', ru:{n:'книга',q:'Найди книгу!'},            en:{n:'book',q:'Find the book!'},              tt:{n:'китап'} },
+    { e:'✏️', ru:{n:'карандаш',q:'Где карандаш?'},       en:{n:'pencil',q:'Where is the pencil?'},      tt:{n:'карандаш'} },
+    { e:'🎨', ru:{n:'краски',q:'Найди краски!'},          en:{n:'paints',q:'Find the paints!'},          tt:{n:'буяу'} },
+    { e:'🎸', ru:{n:'гитара',q:'Где гитара?'},            en:{n:'guitar',q:'Where is the guitar?'},      tt:{n:'гитара'} },
+    { e:'🥁', ru:{n:'барабан',q:'Найди барабан!'},        en:{n:'drum',q:'Find the drum!'},              tt:{n:'барабан'} },
+    { e:'🧸', ru:{n:'мишка',q:'Где мишка?'},              en:{n:'teddy bear',q:'Where is the teddy bear?'}, tt:{n:'уенчык аю'} },
+    { e:'🎩', ru:{n:'шляпа',q:'Найди шляпу!'},            en:{n:'hat',q:'Find the hat!'},                tt:{n:'эшләпә'} },
+    { e:'👓', ru:{n:'очки',q:'Где очки?'},                en:{n:'glasses',q:'Where are the glasses?'},   tt:{n:'күзлек'} },
+    { e:'👟', ru:{n:'кроссовок',q:'Найди кроссовок!'},    en:{n:'sneaker',q:'Find the sneaker!'},        tt:{n:'кроссовок'} },
+    { e:'⏰', ru:{n:'будильник',q:'Где будильник?'},      en:{n:'alarm clock',q:'Where is the alarm clock?'}, tt:{n:'будильник'} },
+    { e:'🔑', ru:{n:'ключ',q:'Найди ключ!'},              en:{n:'key',q:'Find the key!'},                tt:{n:'ачкыч'} },
+    { e:'🏰', ru:{n:'замок',q:'Где замок?'},              en:{n:'castle',q:'Where is the castle?'},      tt:{n:'сарай'} },
+    { e:'👑', ru:{n:'корона',q:'Найди корону!'},          en:{n:'crown',q:'Find the crown!'},            tt:{n:'тәҗ'} },
+    { e:'💎', ru:{n:'алмаз',q:'Где алмаз?'},              en:{n:'diamond',q:'Where is the diamond?'},    tt:{n:'алмаз'} }
+  ];
+
+  const PICTURE_BY_EMOJI = {};
+  PICTURES.forEach(function(p){ PICTURE_BY_EMOJI[p.e] = p; });
+
+  const CATEGORIES = {
+    animals:   { emojis: ['🐱','🐶','🐮','🐸','🐰','🐻','🦆','🐘','🐟','🐔','🦊','🐺','🦁','🐯','🐨','🐼','🐴','🐷','🐑','🐢','🦋','🐝','🐬','🐙','🦉'] },
+    food:      { emojis: ['🍎','🍌','🍓','🍇','🍊','🍕','🍔','🍩','🍪','🍰','🍦','🥕'] },
+    transport: { emojis: ['🚗','🚂','✈️','🚁','🚢','🚲','🚒','🚑'] },
+    nature:    { emojis: ['☀️','⭐','🌸','🌻','🌳','🌲','🌈','🌙'] },
+    objects:   { emojis: ['🎈','🎁','📚','✏️','🎨','🎸','🥁','🧸','🎩','👓','👟','⏰','🔑','🏰','👑','💎'] }
+  };
+  const CATEGORY_KEYS = Object.keys(CATEGORIES);
+
+  const LETTER_WORDS = {
+    ru: [
+      { l:'А', w:'АРБУЗ',   s:'арбуз',    e:'🍉', lvl:1 },
+      { l:'О', w:'ОБЛАКО',  s:'облако',   e:'☁️', lvl:1 },
+      { l:'У', w:'УТКА',    s:'утка',     e:'🦆', lvl:1 },
+      { l:'И', w:'ИГРУШКА', s:'игрушка',  e:'🧸', lvl:1 },
+      { l:'К', w:'КОТ',     s:'кот',      e:'🐱', lvl:1 },
+      { l:'М', w:'МЯЧ',     s:'мяч',      e:'⚽', lvl:1 },
+      { l:'П', w:'ПИНГВИН', s:'пингвин',  e:'🐧', lvl:1 },
+      { l:'С', w:'СОЛНЦЕ',  s:'солнце',   e:'☀️', lvl:1 },
+      { l:'Т', w:'ТОРТ',    s:'торт',     e:'🎂', lvl:1 },
+      { l:'Э', w:'ЭСКИМО',  s:'эскимо',   e:'🍦', lvl:1 },
+      { l:'Б', w:'БАНАН',   s:'банан',    e:'🍌', lvl:2 },
+      { l:'В', w:'ВИШНЯ',   s:'вишня',    e:'🍒', lvl:2 },
+      { l:'Г', w:'ГРИБ',    s:'гриб',     e:'🍄', lvl:2 },
+      { l:'Д', w:'ДОМ',     s:'дом',      e:'🏠', lvl:2 },
+      { l:'Ж', w:'ЖИРАФ',   s:'жираф',    e:'🦒', lvl:2 },
+      { l:'З', w:'ЗЕБРА',   s:'зебра',    e:'🦓', lvl:2 },
+      { l:'Л', w:'ЛУНА',    s:'луна',     e:'🌙', lvl:2 },
+      { l:'Н', w:'НОС',     s:'нос',      e:'👃', lvl:2 },
+      { l:'Р', w:'РЫБА',    s:'рыба',     e:'🐟', lvl:2 },
+      { l:'Ф', w:'ФЛАГ',    s:'флаг',     e:'🚩', lvl:2 },
+      { l:'Х', w:'ХЛЕБ',    s:'хлеб',     e:'🍞', lvl:2 },
+      { l:'Е', w:'ЕНОТ',    s:'енот',     e:'🦝', lvl:3 },
+      { l:'Ё', w:'ЁЖИК',    s:'ёжик',     e:'🦔', lvl:3 },
+      { l:'Ц', w:'ЦВЕТОК',  s:'цветок',   e:'🌸', lvl:3 },
+      { l:'Ч', w:'ЧАСЫ',    s:'часы',     e:'⌚', lvl:3 },
+      { l:'Ш', w:'ШАРИК',   s:'шарик',    e:'🎈', lvl:3 },
+      { l:'Щ', w:'ЩЕНОК',   s:'щенок',    e:'🐶', lvl:3 },
+      { l:'Ю', w:'ЮЛА',     s:'юла',      e:'🪀', lvl:3 },
+      { l:'Я', w:'ЯБЛОКО',  s:'яблоко',   e:'🍎', lvl:3 }
+    ],
+    en: [
+      { l:'A', w:'APPLE',      s:'apple',      e:'🍎', lvl:1 },
+      { l:'B', w:'BALL',       s:'ball',       e:'⚽', lvl:1 },
+      { l:'C', w:'CAT',        s:'cat',        e:'🐱', lvl:1 },
+      { l:'D', w:'DOG',        s:'dog',        e:'🐶', lvl:1 },
+      { l:'E', w:'ELEPHANT',   s:'elephant',   e:'🐘', lvl:1 },
+      { l:'F', w:'FISH',       s:'fish',       e:'🐟', lvl:1 },
+      { l:'M', w:'MOON',       s:'moon',       e:'🌙', lvl:1 },
+      { l:'S', w:'SUN',        s:'sun',        e:'☀️', lvl:1 },
+      { l:'T', w:'TREE',       s:'tree',       e:'🌳', lvl:1 },
+      { l:'O', w:'ORANGE',     s:'orange',     e:'🍊', lvl:1 },
+      { l:'G', w:'GRAPE',      s:'grape',      e:'🍇', lvl:2 },
+      { l:'H', w:'HOUSE',      s:'house',      e:'🏠', lvl:2 },
+      { l:'J', w:'JUICE',      s:'juice',      e:'🧃', lvl:2 },
+      { l:'L', w:'LION',       s:'lion',       e:'🦁', lvl:2 },
+      { l:'N', w:'NOSE',       s:'nose',       e:'👃', lvl:2 },
+      { l:'P', w:'PENGUIN',    s:'penguin',    e:'🐧', lvl:2 },
+      { l:'R', w:'RAINBOW',    s:'rainbow',    e:'🌈', lvl:2 },
+      { l:'W', w:'WATERMELON', s:'watermelon', e:'🍉', lvl:2 },
+      { l:'I', w:'ICE CREAM',  s:'ice cream',  e:'🍦', lvl:3 },
+      { l:'K', w:'KITE',       s:'kite',       e:'🪁', lvl:3 },
+      { l:'Q', w:'QUEEN',      s:'queen',      e:'👑', lvl:3 },
+      { l:'U', w:'UMBRELLA',   s:'umbrella',   e:'☂️', lvl:3 },
+      { l:'V', w:'VIOLIN',     s:'violin',     e:'🎻', lvl:3 },
+      { l:'X', w:'XYLOPHONE',  s:'xylophone',  e:'🎹', lvl:3 },
+      { l:'Y', w:'YO-YO',      s:'yo-yo',      e:'🪀', lvl:3 },
+      { l:'Z', w:'ZEBRA',      s:'zebra',      e:'🦓', lvl:3 }
+    ],
+    tt: [
+      { l:'А', w:'АЛМА',    s:'алма',   e:'🍎', lvl:1 },
+      { l:'Ә', w:'ӘНИ',     s:'әни',    e:'👩', lvl:1 },
+      { l:'Б', w:'БАЛЫК',   s:'балык',  e:'🐟', lvl:1 },
+      { l:'Г', w:'ГӨЛ',     s:'гөл',    e:'🌸', lvl:1 },
+      { l:'Д', w:'ДУС',     s:'дус',    e:'👫', lvl:1 },
+      { l:'Е', w:'ЕЛГА',    s:'елга',   e:'🏞️', lvl:1 },
+      { l:'И', w:'ИПИ',     s:'ипи',    e:'🍞', lvl:1 },
+      { l:'К', w:'КОШ',     s:'кош',    e:'🐦', lvl:1 },
+      { l:'М', w:'МӘЧЕ',    s:'мәче',   e:'🐱', lvl:1 },
+      { l:'С', w:'СУ',      s:'су',     e:'💧', lvl:1 },
+      { l:'Т', w:'ТАУ',     s:'тау',    e:'⛰️', lvl:1 },
+      { l:'У', w:'УРМАН',   s:'урман',  e:'🌲', lvl:1 },
+      { l:'Э', w:'ЭТ',      s:'эт',     e:'🐶', lvl:1 },
+      { l:'В', w:'ВАГОН',   s:'вагон',  e:'🚃', lvl:2 },
+      { l:'З', w:'ЗӘЙТҮН',  s:'зәйтүн', e:'🫒', lvl:2 },
+      { l:'Й', w:'ЙОЛДЫЗ',  s:'йолдыз', e:'⭐', lvl:2 },
+      { l:'Л', w:'ЛӘЛӘ',    s:'ләлә',   e:'🌷', lvl:2 },
+      { l:'Н', w:'НӘРКӘС',  s:'нәркәс', e:'🌼', lvl:2 },
+      { l:'О', w:'ОЧКЫЧ',   s:'очкыч',  e:'✈️', lvl:2 },
+      { l:'Ө', w:'ӨЙ',      s:'өй',     e:'🏠', lvl:2 },
+      { l:'П', w:'ПӘРӘВЕЗ', s:'пәрәвез',e:'🕸️', lvl:2 },
+      { l:'Р', w:'РӘСЕМ',   s:'рәсем',  e:'🖼️', lvl:2 },
+      { l:'Х', w:'ХӘРЕФ',   s:'хәреф',  e:'🔤', lvl:2 },
+      { l:'Ч', w:'ЧИЯ',     s:'чия',    e:'🍒', lvl:2 },
+      { l:'Ш', w:'ШӘҺӘР',   s:'шәһәр',  e:'🏙️', lvl:2 },
+      { l:'Җ', w:'ҖИЛ',     s:'җил',    e:'💨', lvl:3 },
+      { l:'Ң', w:'ҖЫЛАН',   s:'җылан',  e:'🐍', lvl:3 },
+      { l:'Ү', w:'ҮГЕЗ',    s:'үгез',   e:'🐂', lvl:3 },
+      { l:'Ф', w:'ФИЛ',     s:'фил',    e:'🐘', lvl:3 },
+      { l:'Һ', w:'ҺАВА',    s:'һава',   e:'🌬️', lvl:3 },
+      { l:'Ы', w:'ЫЗАН',    s:'ызан',   e:'🌳', lvl:3 },
+      { l:'Ю', w:'ЮЛ',      s:'юл',     e:'🛣️', lvl:3 },
+      { l:'Я', w:'ЯФРАК',   s:'яфрак',  e:'🍃', lvl:3 }
+    ]
+  };
+
+  const FLAGS = [
+    { e:'🇷🇺', ru:'Россия', en:'Russia', group:'ru' },
+    { e:'🇺🇦', ru:'Украина', en:'Ukraine', group:null },
+    { e:'🇧🇾', ru:'Беларусь', en:'Belarus', group:null },
+    { e:'🇲🇩', ru:'Молдова', en:'Moldova', group:null },
+    { e:'🇵🇱', ru:'Польша', en:'Poland', group:null },
+    { e:'🇩🇪', ru:'Германия', en:'Germany', group:null },
+    { e:'🇫🇷', ru:'Франция', en:'France', group:null },
+    { e:'🇬🇧', ru:'Великобритания', en:'United Kingdom', group:null },
+    { e:'🇮🇹', ru:'Италия', en:'Italy', group:null },
+    { e:'🇪🇸', ru:'Испания', en:'Spain', group:null },
+    { e:'🇵🇹', ru:'Португалия', en:'Portugal', group:null },
+    { e:'🇮🇪', ru:'Ирландия', en:'Ireland', group:null },
+    { e:'🇳🇱', ru:'Нидерланды', en:'Netherlands', group:'nl' },
+    { e:'🇧🇪', ru:'Бельгия', en:'Belgium', group:null },
+    { e:'🇱🇺', ru:'Люксембург', en:'Luxembourg', group:'nl' },
+    { e:'🇨🇭', ru:'Швейцария', en:'Switzerland', group:null },
+    { e:'🇦🇹', ru:'Австрия', en:'Austria', group:null },
+    { e:'🇩🇰', ru:'Дания', en:'Denmark', group:null },
+    { e:'🇳🇴', ru:'Норвегия', en:'Norway', group:null },
+    { e:'🇸🇪', ru:'Швеция', en:'Sweden', group:null },
+    { e:'🇫🇮', ru:'Финляндия', en:'Finland', group:null },
+    { e:'🇮🇸', ru:'Исландия', en:'Iceland', group:null },
+    { e:'🇨🇿', ru:'Чехия', en:'Czechia', group:null },
+    { e:'🇸🇰', ru:'Словакия', en:'Slovakia', group:'ru' },
+    { e:'🇭🇺', ru:'Венгрия', en:'Hungary', group:null },
+    { e:'🇷🇴', ru:'Румыния', en:'Romania', group:'ro' },
+    { e:'🇧🇬', ru:'Болгария', en:'Bulgaria', group:null },
+    { e:'🇬🇷', ru:'Греция', en:'Greece', group:null },
+    { e:'🇷🇸', ru:'Сербия', en:'Serbia', group:null },
+    { e:'🇭🇷', ru:'Хорватия', en:'Croatia', group:null },
+    { e:'🇸🇮', ru:'Словения', en:'Slovenia', group:'ru' },
+    { e:'🇧🇦', ru:'Босния и Герцеговина', en:'Bosnia and Herzegovina', group:null },
+    { e:'🇲🇪', ru:'Черногория', en:'Montenegro', group:null },
+    { e:'🇦🇱', ru:'Албания', en:'Albania', group:null },
+    { e:'🇲🇰', ru:'Северная Македония', en:'North Macedonia', group:null },
+    { e:'🇪🇪', ru:'Эстония', en:'Estonia', group:null },
+    { e:'🇱🇻', ru:'Латвия', en:'Latvia', group:null },
+    { e:'🇱🇹', ru:'Литва', en:'Lithuania', group:null },
+    { e:'🇨🇳', ru:'Китай', en:'China', group:null },
+    { e:'🇯🇵', ru:'Япония', en:'Japan', group:null },
+    { e:'🇮🇳', ru:'Индия', en:'India', group:null },
+    { e:'🇰🇷', ru:'Южная Корея', en:'South Korea', group:null },
+    { e:'🇰🇵', ru:'КНДР', en:'North Korea', group:null },
+    { e:'🇮🇩', ru:'Индонезия', en:'Indonesia', group:'id' },
+    { e:'🇲🇾', ru:'Малайзия', en:'Malaysia', group:null },
+    { e:'🇸🇬', ru:'Сингапур', en:'Singapore', group:null },
+    { e:'🇵🇭', ru:'Филиппины', en:'Philippines', group:null },
+    { e:'🇻🇳', ru:'Вьетнам', en:'Vietnam', group:null },
+    { e:'🇹🇭', ru:'Таиланд', en:'Thailand', group:null },
+    { e:'🇰🇭', ru:'Камбоджа', en:'Cambodia', group:null },
+    { e:'🇲🇲', ru:'Мьянма', en:'Myanmar', group:null },
+    { e:'🇲🇳', ru:'Монголия', en:'Mongolia', group:null },
+    { e:'🇰🇿', ru:'Казахстан', en:'Kazakhstan', group:null },
+    { e:'🇺🇿', ru:'Узбекистан', en:'Uzbekistan', group:null },
+    { e:'🇹🇲', ru:'Туркменистан', en:'Turkmenistan', group:null },
+    { e:'🇹🇯', ru:'Таджикистан', en:'Tajikistan', group:null },
+    { e:'🇰🇬', ru:'Кыргызстан', en:'Kyrgyzstan', group:null },
+    { e:'🇦🇫', ru:'Афганистан', en:'Afghanistan', group:null },
+    { e:'🇵🇰', ru:'Пакистан', en:'Pakistan', group:null },
+    { e:'🇧🇩', ru:'Бангладеш', en:'Bangladesh', group:null },
+    { e:'🇱🇰', ru:'Шри-Ланка', en:'Sri Lanka', group:null },
+    { e:'🇳🇵', ru:'Непал', en:'Nepal', group:null },
+    { e:'🇮🇷', ru:'Иран', en:'Iran', group:null },
+    { e:'🇮🇶', ru:'Ирак', en:'Iraq', group:null },
+    { e:'🇮🇱', ru:'Израиль', en:'Israel', group:null },
+    { e:'🇹🇷', ru:'Турция', en:'Türkiye', group:null },
+    { e:'🇸🇦', ru:'Саудовская Аравия', en:'Saudi Arabia', group:null },
+    { e:'🇦🇪', ru:'ОАЭ', en:'UAE', group:null },
+    { e:'🇯🇴', ru:'Иордания', en:'Jordan', group:null },
+    { e:'🇦🇲', ru:'Армения', en:'Armenia', group:null },
+    { e:'🇬🇪', ru:'Грузия', en:'Georgia', group:null },
+    { e:'🇦🇿', ru:'Азербайджан', en:'Azerbaijan', group:null },
+    { e:'🇺🇸', ru:'США', en:'USA', group:null },
+    { e:'🇨🇦', ru:'Канада', en:'Canada', group:null },
+    { e:'🇲🇽', ru:'Мексика', en:'Mexico', group:null },
+    { e:'🇧🇷', ru:'Бразилия', en:'Brazil', group:null },
+    { e:'🇦🇷', ru:'Аргентина', en:'Argentina', group:null },
+    { e:'🇨🇱', ru:'Чили', en:'Chile', group:null },
+    { e:'🇨🇴', ru:'Колумбия', en:'Colombia', group:null },
+    { e:'🇵🇪', ru:'Перу', en:'Peru', group:null },
+    { e:'🇻🇪', ru:'Венесуэла', en:'Venezuela', group:null },
+    { e:'🇪🇨', ru:'Эквадор', en:'Ecuador', group:null },
+    { e:'🇺🇾', ru:'Уругвай', en:'Uruguay', group:null },
+    { e:'🇨🇺', ru:'Куба', en:'Cuba', group:null },
+    { e:'🇯🇲', ru:'Ямайка', en:'Jamaica', group:null },
+    { e:'🇩🇴', ru:'Доминиканская Республика', en:'Dominican Republic', group:null },
+    { e:'🇪🇬', ru:'Египет', en:'Egypt', group:null },
+    { e:'🇿🇦', ru:'ЮАР', en:'South Africa', group:null },
+    { e:'🇳🇬', ru:'Нигерия', en:'Nigeria', group:null },
+    { e:'🇰🇪', ru:'Кения', en:'Kenya', group:null },
+    { e:'🇪🇹', ru:'Эфиопия', en:'Ethiopia', group:null },
+    { e:'🇲🇦', ru:'Марокко', en:'Morocco', group:null },
+    { e:'🇩🇿', ru:'Алжир', en:'Algeria', group:null },
+    { e:'🇹🇳', ru:'Тунис', en:'Tunisia', group:null },
+    { e:'🇬🇭', ru:'Гана', en:'Ghana', group:null },
+    { e:'🇹🇿', ru:'Танзания', en:'Tanzania', group:null },
+    { e:'🇦🇺', ru:'Австралия', en:'Australia', group:null },
+    { e:'🇳🇿', ru:'Новая Зеландия', en:'New Zealand', group:null },
+    { e:'🇫🇯', ru:'Фиджи', en:'Fiji', group:null },
+    { e:'🇵🇬', ru:'Папуа — Новая Гвинея', en:'Papua New Guinea', group:null }
+  ];
+
+  const PRAISE = {
+    ru: ['Молодец!', 'Правильно!', 'Умница!', 'Отлично!', 'Здорово!', 'Супер!'],
+    en: ['Well done!', 'Correct!', 'Great job!', 'Excellent!', 'Awesome!', 'Super!'],
+    tt: ['Афәрин!', 'Дөрес!', 'Яхшы!', 'Бик яхшы!', 'Әйбәт!', 'Супер!']
+  };
+
+  const LETTER_NAME = {
+    ru: {
+      'А':'а','Б':'бэ','В':'вэ','Г':'гэ','Д':'дэ','Е':'е','Ё':'ё','Ж':'жэ','З':'зэ','И':'и','Й':'и краткое',
+      'К':'ка','Л':'эль','М':'эм','Н':'эн','О':'о','П':'пэ','Р':'эр','С':'эс','Т':'тэ','У':'у',
+      'Ф':'эф','Х':'ха','Ц':'цэ','Ч':'че','Ш':'ша','Щ':'ща','Ъ':'твёрдый знак','Ы':'ы','Ь':'мягкий знак',
+      'Э':'э','Ю':'ю','Я':'я'
+    },
+    en: { 'A':'A','B':'B','C':'C','D':'D','E':'E','F':'F','G':'G','H':'H','I':'I','J':'J','K':'K','L':'L','M':'M',
+          'N':'N','O':'O','P':'P','Q':'Q','R':'R','S':'S','T':'T','U':'U','V':'V','W':'W','X':'X','Y':'Y','Z':'Z' },
+    tt: {
+      'А':'а','Ә':'ә','Б':'бэ','В':'вэ','Г':'гэ','Д':'дэ','Е':'е','Җ':'җе','З':'зэ','И':'и','Й':'й',
+      'К':'ка','Л':'эль','М':'эм','Н':'эн','Ң':'эң','О':'о','Ө':'ө','П':'пэ','Р':'эр','С':'эс',
+      'Т':'тэ','У':'у','Ү':'ү','Ф':'эф','Х':'ха','Һ':'һэ','Ч':'че','Ш':'ша','Ы':'ы',
+      'Э':'э','Ю':'ю','Я':'я'
+    }
+  };
+
+  const NUMBER_NAME = {
+    ru: {0:'ноль',1:'один',2:'два',3:'три',4:'четыре',5:'пять',6:'шесть',7:'семь',8:'восемь',9:'девять',10:'десять'},
+    en: {0:'zero',1:'one',2:'two',3:'three',4:'four',5:'five',6:'six',7:'seven',8:'eight',9:'nine',10:'ten'},
+    tt: {0:'нуль',1:'бер',2:'ике',3:'өч',4:'дүрт',5:'биш',6:'алты',7:'җиде',8:'сигез',9:'тугыз',10:'ун'}
+  };
+
+  const COUNT_EMOJIS = ['🍎','⭐','🐟','🌸','🎈','🍓','🐝','🍌','🍇','🦋','🍄','🌻'];
+
+  const T = {
+    ru: {
+      menuTitle: '🎮 Выбери игру',
+      labels: { animals:'Картинки', missing:'Пропущенная', numbers:'Цифры', flags:'Флаги', odd:'Лишнее' },
+      hints: { animals:'Найди картинку', missing:'Буква потерялась?', numbers:'Сколько? Найди цифру', flags:'Найди флаг страны', odd:'Что не подходит?' },
+      titles: { animals:'🖼️ Найди картинку!', missing:'🔍 Буква пропала!', numbers:'🔢 Найди цифру!', flags:'🚩 Найди флаг!', odd:'🧠 Что лишнее?' },
+      statsTitle: '🎉 Готово!',
+      statsGameName: { animals:'Картинки', missing:'Пропущенная', numbers:'Цифры', flags:'Флаги', odd:'Лишнее' },
+      statsLabels: { correct:'Пройдено', errors:'Ошибок', time:'Время', replay:'🔁 Играть снова', home:'🏠 В меню' },
+      settings: { title:'⚙️ Настройки', voice:'Голос', hint:'Подсказка в буквах', reset:'Сбросить прогресс', close:'Закрыть',
+                  voiceAuto:'🌐 Естественный', voiceNative:'📴 Системный',
+                  hintShow:'👁 Показывать', hintHide:'🙈 Скрыть',
+                  resetBtn:'🗑 Сбросить', resetConfirm:'Сбросить весь прогресс?', resetDone:'🗑 Прогресс сброшен' },
+      toasts: { voiceAuto:'🌐 Естественный голос', voiceNative:'📴 Системный голос',
+                hintOn:'👁 Подсказка включена', hintOff:'🙈 Подсказка скрыта',
+                countMode:'📊 Считаем предметы', listenMode:'🎧 Слушай цифру',
+                flagsFindMode:'📊 Найди флаг', flagsNameMode:'🎧 Какая страна?' },
+      listenText:'Слушай цифру!', emptyHint:'пусто 🤷', countQuestion:'Посчитай и найди цифру!',
+      listenTemplates: ['Найди цифру {n}!', 'Где цифра {n}?', 'Покажи цифру {n}.'],
+      missingQuestion:'Первая буква потерялась. Какая буква в слове {w}?',
+      correctLetter:'Буква {l}!', correctNumber:'Это {n}!',
+      flagTemplates: ['Найди флаг страны {c}!', 'Где флаг: {c}?', 'Покажи флаг — {c}.'],
+      flagNameQuestion:'Флаг какой страны?', correctFlag:'{c}!',
+      oddTemplates: ['Что здесь лишнее?', 'Найди лишнее!', 'Что не подходит?'],
+      oddPraise: 'Лишнее — {n}!',
+      tryAgain:'Попробуй ещё раз', tryAgainFull:'Попробуй ещё раз. {q}',
+      pictureTemplates: null
+    },
+    en: {
+      menuTitle: '🎮 Choose a game',
+      labels: { animals:'Pictures', missing:'Missing', numbers:'Numbers', flags:'Flags', odd:'Odd one' },
+      hints: { animals:'Find the picture', missing:'Which letter is missing?', numbers:'How many? Find the number', flags:'Find the country flag', odd:'What doesn\'t belong?' },
+      titles: { animals:'🖼️ Find the picture!', missing:'🔍 Letter is missing!', numbers:'🔢 Find the number!', flags:'🚩 Find the flag!', odd:'🧠 What\'s different?' },
+      statsTitle: '🎉 Done!',
+      statsGameName: { animals:'Pictures', missing:'Missing', numbers:'Numbers', flags:'Flags', odd:'Odd one' },
+      statsLabels: { correct:'Completed', errors:'Errors', time:'Time', replay:'🔁 Play again', home:'🏠 Menu' },
+      settings: { title:'⚙️ Settings', voice:'Voice', hint:'Show letter hint', reset:'Reset progress', close:'Close',
+                  voiceAuto:'🌐 Natural', voiceNative:'📴 System',
+                  hintShow:'👁 Show', hintHide:'🙈 Hide',
+                  resetBtn:'🗑 Reset', resetConfirm:'Reset all progress?', resetDone:'🗑 Progress reset' },
+      toasts: { voiceAuto:'🌐 Natural voice', voiceNative:'📴 System voice',
+                hintOn:'👁 Hint is on', hintOff:'🙈 Hint is off',
+                countMode:'📊 Counting mode', listenMode:'🎧 Listening mode',
+                flagsFindMode:'📊 Find the flag', flagsNameMode:'🎧 Which country?' },
+      listenText:'Listen to the number!', emptyHint:'empty 🤷', countQuestion:'Count and find the number!',
+      listenTemplates: ['Find the number {n}!', 'Where is the number {n}?', 'Show me the number {n}.'],
+      missingQuestion:'The first letter is missing. What letter is in the word {w}?',
+      correctLetter:'Letter {l}!', correctNumber:'It is {n}!',
+      flagTemplates: ['Find the flag of {c}!', 'Where is {c}?', 'Show me the flag of {c}.'],
+      flagNameQuestion:'Which country is this flag?', correctFlag:'{c}!',
+      oddTemplates: ['What\'s different?', 'Find the odd one!', 'Which one doesn\'t belong?'],
+      oddPraise: 'The odd one is {n}!',
+      tryAgain:'Try again', tryAgainFull:'Try again. {q}',
+      pictureTemplates: null
+    },
+    tt: {
+      menuTitle: '🎮 Уенны сайла',
+      labels: { animals:'Рәсемнәр', missing:'Югалган', numbers:'Саннар', flags:'Флаги', odd:'Артык' },
+      hints: { animals:'Рәсемне тап', missing:'Хәреф югалган?', numbers:'Күпме? Санны тап', flags:'Ил флагын тап', odd:'Нәрсә туры килми?' },
+      titles: { animals:'🖼️ Рәсемне тап!', missing:'🔍 Хәреф югалган!', numbers:'🔢 Санны тап!', flags:'🚩 Флагны тап!', odd:'🧠 Нәрсә артык?' },
+      statsTitle: '🎉 Әзер!',
+      statsGameName: { animals:'Рәсемнәр', missing:'Югалган', numbers:'Саннар', flags:'Флаги', odd:'Артык' },
+      statsLabels: { correct:'Үтте', errors:'Хаталар', time:'Вакыт', replay:'🔁 Янә уйнау', home:'🏠 Меню' },
+      settings: { title:'⚙️ Көйләүләр', voice:'Тавыш', hint:'Хәрефләрдә ярдәм', reset:'Прогрессны бетерү', close:'Ябу',
+                  voiceAuto:'🌐 Табигый', voiceNative:'📴 Система',
+                  hintShow:'👁 Күрсәт', hintHide:'🙈 Яшер',
+                  resetBtn:'🗑 Бетерү', resetConfirm:'Бөтен прогрессны бетерәм?', resetDone:'🗑 Прогресс бетерелде' },
+      toasts: { voiceAuto:'🌐 Табигый тавыш', voiceNative:'📴 Система тавышы',
+                hintOn:'👁 Ярдәм кабынды', hintOff:'🙈 Ярдәм сүндерелде',
+                countMode:'📊 Предметлар саныйбыз', listenMode:'🎧 Санны тыңла',
+                flagsFindMode:'📊 Флагны тап', flagsNameMode:'🎧 Нинди ил?' },
+      listenText:'Санны тыңла!', emptyHint:'буш 🤷', countQuestion:'Сана һәм санны тап!',
+      listenTemplates: ['{n} санын тап!', '{n} кайда?', 'Күрсәт: {n}!'],
+      missingQuestion:'Беренче хәреф югалган. {w} сүзендә нинди хәреф?',
+      correctLetter:'{l} хәрефе!', correctNumber:'Бу {n}!',
+      flagTemplates: ['{c} флагын тап!', '{c} кайда?', 'Күрсәт: {c}.'],
+      flagNameQuestion:'Бу нинди ил флагы?', correctFlag:'{c}!',
+      oddTemplates: ['Нәрсә артык?', 'Артык нәрсәне тап!', 'Нәрсә туры килми?'],
+      oddPraise: 'Артык — {n}!',
+      tryAgain:'Тагын бер тапкыр', tryAgainFull:'Тагын бер тапкыр. {q}',
+      pictureTemplates: ['Тап: {n}!', '{n} кайда?', 'Күрсәт: {n}!']
+    }
+  };
+
+  const fx = document.getElementById('fx');
+  const toastEl = document.getElementById('toast');
+  const modalEl = document.getElementById('settingsModal');
+  const milestoneEl = document.getElementById('milestoneBanner');
+
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  let lang = 'ru';
+  try { const s = localStorage.getItem('gameLang'); if (s === 'ru' || s === 'en' || s === 'tt') lang = s; } catch(e) {}
+  function L() { return T[lang]; }
+
+  const PROGRESS_KEY = 'game_progress_v8';
+  const GAME_KEYS = ['animals','missing','numbers','flags','odd'];
+
+  function emptyProgress() {
+    return { stars:{animals:0,missing:0,numbers:0,flags:0,odd:0},
+             bestStreak:{animals:0,missing:0,numbers:0,flags:0,odd:0} };
+  }
+
+  let progress = { ru: emptyProgress(), en: emptyProgress(), tt: emptyProgress() };
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(PROGRESS_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      ['ru','en','tt'].forEach(function(lk){
+        if (d[lk] && d[lk].stars) GAME_KEYS.forEach(function(k){ progress[lk].stars[k] = d[lk].stars[k] || 0; });
+        if (d[lk] && d[lk].bestStreak) GAME_KEYS.forEach(function(k){ progress[lk].bestStreak[k] = d[lk].bestStreak[k] || 0; });
+      });
+    } catch(e) {}
+  }
+  function saveProgress() { try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); } catch(e) {} }
+  function pg() { return progress[lang]; }
+  loadProgress();
+
+  const games = {
+    animals: { target:null, streak:0, playing:false, locked:false, timer:null, question:'' },
+    missing: { target:null, streak:0, playing:false, locked:false, timer:null, question:'' },
+    numbers: { target:null, streak:0, playing:false, locked:false, timer:null, question:'', emoji:'🍎' },
+    flags:   { target:null, streak:0, playing:false, locked:false, timer:null, question:'' },
+    odd:     { target:null, streak:0, playing:false, locked:false, timer:null, question:'' }
+  };
+
+  const sessions = {
+    animals: { pool:[], answered:[], errors:0, startedAt:0, total:0 },
+    missing: { pool:[], answered:[], errors:0, startedAt:0, total:0 },
+    numbers: { pool:[], answered:[], errors:0, startedAt:0, total:0 },
+    flags:   { pool:[], answered:[], errors:0, startedAt:0, total:0 },
+    odd:     { pool:[], answered:[], errors:0, startedAt:0, total:10 }
+  };
+
+  let roundGeneration = 0;
+
+  let voiceMode = 'auto';
+  try { const s = localStorage.getItem('voiceMode'); if (s === 'auto' || s === 'native') voiceMode = s; } catch(e) {}
+  let hintLetters = true;
+  try { const h = localStorage.getItem('hintLetters'); if (h === '0') hintLetters = false; else if (h === '1') hintLetters = true; } catch(e) {}
+  let numbersMode = 'count';
+  try { const nm = localStorage.getItem('numbersMode'); if (nm === 'count' || nm === 'listen') numbersMode = nm; } catch(e) {}
+  let flagsMode = 'find';
+  try { const fm = localStorage.getItem('flagsMode'); if (fm === 'find' || fm === 'name') flagsMode = fm; } catch(e) {}
+
+  let audioCtx = null, audioUnlocked = false, speechUnlocked = false;
+  function getCtx() {
+    if (!audioCtx) { try { const AC = window.AudioContext || window.webkitAudioContext; audioCtx = new AC(); } catch(e) { audioCtx = null; } }
+    return audioCtx;
+  }
+  function unlockAudio() {
+    if (synth && !speechUnlocked) {
+      speechUnlocked = true;
+      try {
+        const u = new SpeechSynthesisUtterance(' ');
+        u.volume = 0.01;
+        u.lang = lang === 'en' ? 'en-US' : lang === 'tt' ? 'tt-RU' : 'ru-RU';
+        if (nativeVoice) u.voice = nativeVoice;
+        synth.speak(u);
+      } catch(e) {}
+    }
+    const ctx = getCtx(); if (!ctx) return;
+    if (ctx.state === 'suspended') { try { ctx.resume(); } catch(e) {} }
+    if (audioUnlocked) return;
+    audioUnlocked = true;
+    try {
+      const buf = ctx.createBuffer(1, 1, 22050);
+      const src = ctx.createBufferSource();
+      src.buffer = buf; src.connect(ctx.destination); src.start(0);
+    } catch(e) {}
+  }
+  function tone(freq, startTime, duration, volume, type) {
+    const ctx = getCtx(); if (!ctx) return;
+    const osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.type = type || 'sine'; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, startTime);
+    gain.gain.linearRampToValueAtTime(volume, startTime + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(startTime); osc.stop(startTime + duration + 0.05);
+  }
+  function playTap() {
+    const ctx = getCtx(); if (!ctx) return;
+    if (ctx.state === 'suspended') { try { ctx.resume(); } catch(e) {} }
+    tone(880, ctx.currentTime, 0.06, 0.10, 'triangle');
+  }
+  function playCorrect() {
+    const ctx = getCtx(); if (!ctx) return;
+    if (ctx.state === 'suspended') { try { ctx.resume(); } catch(e) {} }
+    const t = ctx.currentTime + 0.02;
+    [523.25, 659.25, 783.99, 1046.5].forEach(function(f, i){ tone(f, t + i * 0.08, 0.38, 0.22, 'sine'); });
+  }
+  function playWrong() {
+    const ctx = getCtx(); if (!ctx) return;
+    if (ctx.state === 'suspended') { try { ctx.resume(); } catch(e) {} }
+    const t = ctx.currentTime + 0.02;
+    tone(392.00, t, 0.14, 0.16, 'sine');
+    tone(311.13, t + 0.14, 0.20, 0.16, 'sine');
+  }
+  function playFanfare() {
+    const ctx = getCtx(); if (!ctx) return;
+    if (ctx.state === 'suspended') { try { ctx.resume(); } catch(e) {} }
+    const t = ctx.currentTime + 0.02;
+    const notes = [[523.25,0,0.14],[523.25,0.15,0.14],[523.25,0.30,0.14],[523.25,0.45,0.28],[415.30,0.75,0.28],[466.16,1.05,0.28],[523.25,1.35,0.55]];
+    notes.forEach(function(n){ tone(n[0], t + n[1], n[2], 0.26, 'sine'); });
+  }
+
+  const synth = window.speechSynthesis || null;
+  let nativeVoice = null, currentTtsAudio = null;
+  const ttsCache = new Map();
+
+  function pickBestVoice() {
+    if (!synth) return;
+    let all = []; try { all = synth.getVoices() || []; } catch(e) { return; }
+    const langPrefix = lang === 'en' ? 'en' : lang === 'tt' ? 'tt' : 'ru';
+    let matches = all.filter(v => (v.lang || '').toLowerCase().indexOf(langPrefix) === 0);
+    if (!matches.length && lang === 'tt') matches = all.filter(v => (v.lang || '').toLowerCase().indexOf('ru') === 0);
+    if (!matches.length) { nativeVoice = null; return; }
+    const premium = matches.find(v => /premium|enhanced|neural/i.test(v.name));
+    if (premium) { nativeVoice = premium; return; }
+    const google = matches.find(v => /google/i.test(v.name));
+    if (google) { nativeVoice = google; return; }
+    if (lang === 'ru') {
+      const katya = matches.find(v => /katya|катя/i.test(v.name)); if (katya) { nativeVoice = katya; return; }
+    } else if (lang === 'en') {
+      const samantha = matches.find(v => /samantha|siri/i.test(v.name)); if (samantha) { nativeVoice = samantha; return; }
+    } else if (lang === 'tt') {
+      const talgat = matches.find(v => /талгат|talgat|rhvoice/i.test(v.name)); if (talgat) { nativeVoice = talgat; return; }
+    }
+    const local = matches.find(v => v.localService);
+    if (local) { nativeVoice = local; return; }
+    nativeVoice = matches[0];
+  }
+  if (synth) {
+    pickBestVoice();
+    if (typeof synth.addEventListener === 'function') synth.addEventListener('voiceschanged', pickBestVoice);
+    else synth.onvoiceschanged = pickBestVoice;
+    setTimeout(pickBestVoice, 300);
+    setTimeout(pickBestVoice, 1500);
+  }
+  function stopAllSpeech() {
+    if (synth) { try { synth.cancel(); } catch(e) {} }
+    if (currentTtsAudio) { try { currentTtsAudio.pause(); currentTtsAudio.currentTime = 0; } catch(e) {} currentTtsAudio = null; }
+  }
+  function speakNative(text, onEnd) {
+    if (!synth || !text) { if (onEnd) try{onEnd()}catch(e){} return; }
+    let called = false;
+    function finish() { if (called) return; called = true; if (onEnd) try{onEnd()}catch(e){} }
+    try {
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = lang === 'en' ? 'en-US' : lang === 'tt' ? 'tt-RU' : 'ru-RU';
+      if (nativeVoice) u.voice = nativeVoice;
+      u.rate = 0.92; u.pitch = 1.0; u.volume = 1;
+      u.onend = finish; u.onerror = finish;
+      synth.speak(u);
+    } catch(e) { finish(); }
+  }
+  function getGoogleTtsUrl(text, variant) {
+    const q = encodeURIComponent(text);
+    const tl = lang === 'en' ? 'en' : 'ru';
+    if (variant === 1) return 'https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&ttsspeed=0.9&tl=' + tl + '&q=' + q;
+    return 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&ttsspeed=0.9&tl=' + tl + '&q=' + q;
+  }
+  function speakGoogle(text, onEnd) {
+    if (!text) { if (onEnd) try{onEnd()}catch(e){} return; }
+    let called = false;
+    function finish() { if (called) return; called = true; if (onEnd) try{onEnd()}catch(e){} }
+    const cacheKey = lang + '|' + text;
+    let audio = ttsCache.get(cacheKey);
+    if (audio) {
+      try { audio.currentTime = 0; } catch(e) {}
+      currentTtsAudio = audio;
+      audio.onended = finish; audio.onerror = finish;
+      const p = audio.play();
+      if (p && p.catch) p.catch(function(){ audio.onended = null; audio.onerror = null; speakNative(text, finish); });
+      return;
+    }
+    let variant = 0, failed = false;
+    function tryPlay() {
+      if (failed) return;
+      const a = new Audio(getGoogleTtsUrl(text, variant));
+      a.volume = 1; a.onended = finish;
+      function fallback() {
+        if (failed) return;
+        if (variant === 0) { variant = 1; tryPlay(); } else { failed = true; speakNative(text, finish); }
+      }
+      a.onerror = fallback;
+      currentTtsAudio = a;
+      const p = a.play();
+      if (p && p.then) p.then(function(){ ttsCache.set(cacheKey, a); }).catch(fallback);
+      else ttsCache.set(cacheKey, a);
+    }
+    tryPlay();
+  }
+  function speak(text, onEnd) {
+    if (!text) { if (onEnd) try{onEnd()}catch(e){} return; }
+    stopAllSpeech();
+    if (voiceMode === 'native' || lang === 'tt' || isIOS) { speakNative(text, onEnd); return; }
+    speakGoogle(text, onEnd);
+  }
+
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    }
+    return arr;
+  }
+  function randomOf(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function getLettersPool(score) {
+    const arr = LETTER_WORDS[lang];
+    if (score < 6) return arr.filter(w => w.lvl <= 1);
+    if (score < 15) return arr.filter(w => w.lvl <= 2);
+    return arr.slice();
+  }
+  function itemKey(name, item) {
+    if (name === 'animals' || name === 'flags') return item.e;
+    if (name === 'missing') return item.l;
+    if (name === 'numbers') return String(item);
+    if (name === 'odd') return typeof item === 'string' ? item : item.e;
+    return '';
+  }
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function(){ toastEl.classList.remove('show'); }, 2000);
+  }
+  function showMilestone(text) {
+    milestoneEl.textContent = text;
+    milestoneEl.classList.add('show');
+    clearTimeout(showMilestone._t);
+    showMilestone._t = setTimeout(function(){ milestoneEl.classList.remove('show'); }, 2200);
+  }
+  function updateBadges() {
+    GAME_KEYS.forEach(function(k){
+      const el = document.getElementById(k + 'Badge');
+      if (el) el.textContent = '⭐ ' + pg().stars[k];
+    });
+  }
+
+  function applyLanguage() {
+    const t = L();
+    document.getElementById('menuTitle').textContent = t.menuTitle;
+    document.getElementById('labelAnimals').textContent = t.labels.animals;
+    document.getElementById('labelMissing').textContent = t.labels.missing;
+    document.getElementById('labelNumbers').textContent = t.labels.numbers;
+    document.getElementById('labelFlags').textContent = t.labels.flags;
+    document.getElementById('labelOdd').textContent = t.labels.odd;
+    document.getElementById('hintAnimals').textContent = t.hints.animals;
+    document.getElementById('hintMissing').textContent = t.hints.missing;
+    document.getElementById('hintNumbers').textContent = t.hints.numbers;
+    document.getElementById('hintFlags').textContent = t.hints.flags;
+    document.getElementById('hintOdd').textContent = t.hints.odd;
+    document.getElementById('titleAnimals').textContent = t.titles.animals;
+    document.getElementById('titleMissing').textContent = t.titles.missing;
+    document.getElementById('titleNumbers').textContent = t.titles.numbers;
+    document.getElementById('titleFlags').textContent = t.titles.flags;
+    document.getElementById('titleOdd').textContent = t.titles.odd;
+    document.getElementById('titleStats').textContent = t.statsTitle;
+    document.getElementById('modalTitle').textContent = t.settings.title;
+    document.getElementById('voiceLabel').textContent = t.settings.voice;
+    document.getElementById('hintLabel').textContent = t.settings.hint;
+    document.getElementById('resetLabel').textContent = t.settings.reset;
+    document.getElementById('modalClose').textContent = t.settings.close;
+    document.getElementById('resetProgress').textContent = t.settings.resetBtn;
+    document.getElementById('statsReplay').textContent = t.statsLabels.replay;
+    document.getElementById('statsHome').textContent = t.statsLabels.home;
+    const flagsCard = document.querySelector('.menu-card.flags-card');
+    if (flagsCard) flagsCard.classList.toggle('hidden', lang === 'tt');
+    refreshSettingsUI();
+    document.querySelectorAll('.lang-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.lang === lang); });
+    updateBadges();
+  }
+
+  function showScreen(name) {
+    document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+    document.getElementById(name + 'Screen').classList.add('active');
+  }
+
+  function backToMenu() {
+    roundGeneration++;
+    stopAllSpeech();
+    GAME_KEYS.forEach(function(name){
+      const g = games[name];
+      if (g.timer) { clearTimeout(g.timer); g.timer = null; }
+      g.target = null; g.streak = 0; g.playing = false; g.locked = false; g.question = '';
+    });
+    updateBadges();
+    showScreen('menu');
+  }
+
+  function initSession(name) {
+    const s = sessions[name];
+    s.answered = []; s.errors = 0; s.startedAt = Date.now();
+    if (name === 'odd') { s.pool = []; s.total = 10; return; }
+    let pool;
+    if (name === 'animals') pool = PICTURES.slice();
+    else if (name === 'missing') pool = getLettersPool(pg().stars.missing).slice();
+    else if (name === 'numbers') pool = [0,1,2,3,4,5,6,7,8,9,10];
+    else if (name === 'flags') pool = FLAGS.slice();
+    shuffle(pool);
+    if (pool.length > 20) pool = pool.slice(0, 20);
+    s.pool = pool; s.total = pool.length;
+  }
+
+  function pickTarget(name) {
+    const s = sessions[name];
+    const answeredSet = new Set(s.answered);
+    const remaining = s.pool.filter(item => !answeredSet.has(itemKey(name, item)));
+    return remaining.length ? remaining[0] : null;
+  }
+
+  function pickDistractors(name, target, count) {
+    const s = sessions[name];
+    const answeredSet = new Set(s.answered);
+    const targetKey = itemKey(name, target);
+    const targetGroup = target.group;
+    let candidates = s.pool.filter(item => {
+      const k = itemKey(name, item);
+      if (k === targetKey) return false;
+      if (answeredSet.has(k)) return false;
+      if (name === 'flags' && targetGroup && item.group === targetGroup) return false;
+      return true;
+    });
+    shuffle(candidates);
+    let result = candidates.slice(0, count);
+    if (result.length >= count) return result;
+    const answeredItems = s.pool.filter(item => answeredSet.has(itemKey(name, item)));
+    let candidates2 = answeredItems.filter(item => {
+      if (itemKey(name, item) === targetKey) return false;
+      if (name === 'flags' && targetGroup && item.group === targetGroup) return false;
+      return true;
+    });
+    shuffle(candidates2);
+    result = result.concat(candidates2.slice(0, count - result.length));
+    if (result.length >= count) return result;
+    const usedKeys = new Set(result.map(i => itemKey(name, i)));
+    usedKeys.add(targetKey);
+    let candidates3 = s.pool.filter(item => !usedKeys.has(itemKey(name, item)));
+    shuffle(candidates3);
+    return result.concat(candidates3.slice(0, count - result.length));
+  }
+
+  function updateSessionProgress(name) {
+    const s = sessions[name];
+    const el = document.getElementById(name + 'Progress');
+    if (el) el.textContent = s.answered.length + '/' + s.total;
+  }
+
+  function startGame(name) {
+    unlockAudio();
+    if (lang === 'tt' && name === 'flags') { backToMenu(); return; }
+    showScreen(name);
+    initSession(name);
+    const g = games[name];
+    if (g.timer) { clearTimeout(g.timer); g.timer = null; }
+    g.streak = 0; g.locked = false; g.playing = true;
+    updateScoreUI(name); updateSessionProgress(name);
+    if (name === 'animals') startAnimalsRound();
+    else if (name === 'missing') startMissingRound();
+    else if (name === 'numbers') startNumbersRound();
+    else if (name === 'flags') startFlagsRound();
+    else if (name === 'odd') startOddRound();
+  }
+
+  function updateScoreUI(name) {
+    document.getElementById(name + 'Score').textContent = '⭐ ' + pg().stars[name];
+    const streakEl = document.getElementById(name + 'Streak');
+    const g = games[name];
+    if (g.streak >= 2) { streakEl.textContent = '🔥 ' + g.streak; streakEl.classList.add('visible'); }
+    else streakEl.classList.remove('visible');
+  }
+  function bumpScore(name) {
+    const el = document.getElementById(name + 'Score');
+    el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
+  }
+  function bumpStreak(name) {
+    const el = document.getElementById(name + 'Streak');
+    el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
+  }
+
+  function renderAnimalsPrompt() {
+    const el = document.getElementById('animalsPromptText');
+    const g = games.animals;
+    if (!g.target) { el.textContent = ''; return; }
+    const data = g.target[lang] || g.target.ru;
+    el.textContent = data.n;
+  }
+
+  function renderMissingPrompt(item) {
+    const emojiEl = document.getElementById('missingEmoji');
+    const wordEl = document.getElementById('missingWord');
+    emojiEl.textContent = item.e;
+    wordEl.innerHTML = '';
+    for (let i = 0; i < item.w.length; i++) {
+      const sp = document.createElement('span');
+      if (i === 0) {
+        sp.textContent = '_';
+        sp.classList.add('blank');
+      } else {
+        sp.textContent = item.w[i];
+      }
+      wordEl.appendChild(sp);
+    }
+  }
+
+  function revealMissingFirstLetter() {
+    const wordEl = document.getElementById('missingWord');
+    const item = games.missing.target;
+    if (!item) return;
+    wordEl.innerHTML = '';
+    for (let i = 0; i < item.w.length; i++) {
+      const sp = document.createElement('span');
+      sp.textContent = item.w[i];
+      if (i === 0) sp.classList.add('reveal');
+      wordEl.appendChild(sp);
+    }
+  }
+
+  function renderFlagsPrompt(target, mode) {
+    const flagEl = document.getElementById('flagsPromptFlag');
+    const textEl = document.getElementById('flagsPromptText');
+    if (mode === 'find') {
+      flagEl.style.display = 'none';
+      textEl.style.display = 'block';
+      const name = target[lang] || target.ru;
+      textEl.textContent = name;
+    } else {
+      flagEl.style.display = 'block';
+      flagEl.textContent = target.e;
+      textEl.style.display = 'none';
+      textEl.textContent = '';
+    }
+  }
+
+  function finishSession(name) {
+    const s = sessions[name];
+    const elapsed = Math.max(0, Math.floor((Date.now() - s.startedAt) / 1000));
+    const mins = Math.floor(elapsed / 60);
+    const secs = elapsed % 60;
+    const timeStr = mins > 0 ? mins + ' мин ' + secs + ' сек' : secs + ' сек';
+    const gameNames = L().statsGameName;
+    document.getElementById('statsGameName').textContent = gameNames[name] || '';
+    document.getElementById('statsCorrect').textContent = s.answered.length + ' / ' + s.total;
+    document.getElementById('statsErrors').textContent = s.errors;
+    document.getElementById('statsTime').textContent = timeStr;
+    const emojis = { animals:'🏆', missing:'🔍', numbers:'🔢', flags:'🏁', odd:'🧠' };
+    document.getElementById('statsEmoji').textContent = emojis[name] || '🏆';
+    finishSession._lastGame = name;
+    const g = games[name];
+    g.playing = false; g.locked = false;
+    if (g.timer) { clearTimeout(g.timer); g.timer = null; }
+    roundGeneration++;
+    showScreen('stats');
+    setTimeout(function(){
+      const messages = { ru:'Молодец! Все ответы правильные!', en:'Great job! All done!', tt:'Афәрин! Барысы да дөрес!' };
+      speak(messages[lang] || messages.ru);
+    }, 400);
+  }
+
+  function onCorrect(name, el, extraSpeech, extraDelay) {
+    const g = games[name];
+    g.locked = true;
+    el.classList.add('correct');
+    pg().stars[name]++;
+    g.streak++;
+    if (g.streak > pg().bestStreak[name]) pg().bestStreak[name] = g.streak;
+    const s = sessions[name];
+    const key = itemKey(name, g.target);
+    if (!s.answered.includes(key)) s.answered.push(key);
+    saveProgress();
+    updateScoreUI(name); updateSessionProgress(name);
+    bumpScore(name);
+    if (g.streak >= 2) bumpStreak(name);
+    burstConfetti(el);
+    playCorrect();
+    if (pg().stars[name] % 10 === 0) {
+      setTimeout(function(){ playFanfare(); showMilestone('🎉 ' + pg().stars[name] + ' ⭐'); }, 350);
+    }
+    const isLast = s.answered.length >= s.total;
+    const myGen = ++roundGeneration;
+    if (g.timer) { clearTimeout(g.timer); g.timer = null; }
+    let nextScheduled = false;
+    const speechDelay = 250 + (extraDelay || 0);
+    const totalTimeout = 4000 + (extraDelay || 0);
+    const watchdogDelay = 1500 + (extraDelay || 0);
+    function goNext() {
+      if (nextScheduled) return;
+      nextScheduled = true;
+      if (myGen !== roundGeneration) return;
+      if (!g.locked) return;
+      g.locked = false;
+      if (isLast) { finishSession(name); return; }
+      if (name === 'animals') startAnimalsRound();
+      else if (name === 'missing') startMissingRound();
+      else if (name === 'numbers') startNumbersRound();
+      else if (name === 'flags') startFlagsRound();
+      else if (name === 'odd') startOddRound();
+    }
+    if (extraSpeech) {
+      speak(extraSpeech, function(){
+        if (myGen !== roundGeneration) return;
+        if (g.timer) clearTimeout(g.timer);
+        g.timer = setTimeout(goNext, speechDelay);
+      });
+      setTimeout(function(){
+        if (myGen !== roundGeneration) return;
+        if (nextScheduled) return;
+        const isSpeaking = (synth && synth.speaking) || (currentTtsAudio && !currentTtsAudio.paused && !currentTtsAudio.ended);
+        if (!isSpeaking) {
+          if (g.timer) clearTimeout(g.timer);
+          g.timer = setTimeout(goNext, speechDelay);
+        }
+      }, watchdogDelay);
+      g.timer = setTimeout(goNext, totalTimeout);
+    } else {
+      g.timer = setTimeout(goNext, 1200 + (extraDelay || 0));
+    }
+  }
+  function onWrong(name, el, retryQuestion) {
+    const g = games[name];
+    g.streak = 0;
+    sessions[name].errors++;
+    updateScoreUI(name);
+    el.classList.remove('wrong'); void el.offsetWidth; el.classList.add('wrong');
+    playWrong();
+    setTimeout(function(){ el.classList.remove('wrong'); }, 700);
+    if (retryQuestion) setTimeout(function(){ speak(L().tryAgainFull.replace('{q}', retryQuestion)); }, 600);
+    else speak(L().tryAgain);
+  }
+
+  function startAnimalsRound() {
+    const g = games.animals;
+    const target = pickTarget('animals');
+    if (!target) { finishSession('animals'); return; }
+    g.target = target;
+    const data = target[lang] || target.ru;
+    let q;
+    if (lang === 'tt') q = randomOf(L().pictureTemplates).replace('{n}', data.n);
+    else q = data.q;
+    g.question = q;
+    const distractors = pickDistractors('animals', target, 3);
+    const chosen = shuffle([target].concat(distractors));
+    renderAnimalCards(chosen);
+    renderAnimalsPrompt();
+    speak(g.question);
+  }
+  function renderAnimalCards(items) {
+    const board = document.getElementById('animalsBoard');
+    board.innerHTML = '';
+    const colors = shuffle([0,1,2,3,4,5]).slice(0, 4);
+    items.forEach(function(item, i){
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'card c' + colors[i] + ' in';
+      const data = item[lang] || item.ru;
+      btn.setAttribute('aria-label', data.n);
+      const em = document.createElement('span'); em.className = 'emoji'; em.textContent = item.e;
+      btn.appendChild(em);
+      btn.addEventListener('animationend', function(){ btn.classList.remove('in'); }, { once:true });
+      btn.addEventListener('click', function(){ onAnimalTap(btn, item); });
+      board.appendChild(btn);
+    });
+  }
+  function onAnimalTap(el, item) {
+    unlockAudio(); playTap();
+    const g = games.animals;
+    if (!g.playing || g.locked) return;
+    if (item === g.target) onCorrect('animals', el, randomOf(PRAISE[lang]));
+    else onWrong('animals', el);
+  }
+
+  function startMissingRound() {
+    const g = games.missing;
+    const target = pickTarget('missing');
+    if (!target) { finishSession('missing'); return; }
+    g.target = target;
+    const distractors = pickDistractors('missing', target, 3);
+    const letters = shuffle([target.l].concat(distractors.map(d => d.l)));
+    g.question = L().missingQuestion.replace('{w}', target.s);
+    renderMissingPrompt(target);
+    renderMissingCards(letters);
+    speak(g.question);
+  }
+  function renderMissingCards(letters) {
+    const board = document.getElementById('missingBoard');
+    board.innerHTML = '';
+    const colors = shuffle([0,1,2,3,4,5]).slice(0, 4);
+    letters.forEach(function(letter, i){
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'card c' + colors[i] + ' in';
+      btn.setAttribute('aria-label', letter);
+      const span = document.createElement('span');
+      span.className = 'card-letter'; span.textContent = letter;
+      btn.appendChild(span);
+      btn.addEventListener('animationend', function(){ btn.classList.remove('in'); }, { once:true });
+      btn.addEventListener('click', function(){ onMissingTap(btn, letter); });
+      board.appendChild(btn);
+    });
+  }
+  function onMissingTap(el, letter) {
+    unlockAudio(); playTap();
+    const g = games.missing;
+    if (!g.playing || g.locked) return;
+    if (letter === g.target.l) {
+      revealMissingFirstLetter();
+      const name = LETTER_NAME[lang][g.target.l] || g.target.l;
+      const praise = randomOf(PRAISE[lang]) + ' ' + L().correctLetter.replace('{l}', name);
+      onCorrect('missing', el, praise);
+    } else onWrong('missing', el);
+  }
+
+  function updateNumbersModeBtn() {
+    const btn = document.getElementById('numbersModeBtn');
+    if (!btn) return;
+    if (numbersMode === 'count') { btn.textContent = '📊'; btn.classList.remove('active-mode'); }
+    else { btn.textContent = '🎧'; btn.classList.add('active-mode'); }
+  }
+  function startNumbersRound() {
+    const g = games.numbers;
+    const target = pickTarget('numbers');
+    if (target === null) { finishSession('numbers'); return; }
+    g.target = target;
+    g.emoji = randomOf(COUNT_EMOJIS);
+    const s = sessions.numbers;
+    const answeredSet = new Set(s.answered);
+    let candidates = s.pool.filter(n => n !== target && !answeredSet.has(String(n)));
+    shuffle(candidates);
+    let distractors = candidates.slice(0, 3);
+    if (distractors.length < 3) {
+      let extra = s.pool.filter(n => n !== target && !distractors.includes(n));
+      shuffle(extra);
+      distractors = distractors.concat(extra.slice(0, 3 - distractors.length));
+    }
+    const nums = shuffle([target].concat(distractors));
+    renderNumbersPrompt(target, g.emoji, numbersMode);
+    renderNumberCards(nums);
+    if (numbersMode === 'count') g.question = L().countQuestion;
+    else g.question = randomOf(L().listenTemplates).replace('{n}', NUMBER_NAME[lang][target]);
+    speak(g.question);
+  }
+  function renderNumbersPrompt(count, emoji, mode) {
+    const dots = document.getElementById('numbersDots');
+    dots.innerHTML = '';
+    if (mode === 'listen') {
+      const wrap = document.createElement('div'); wrap.className = 'listen-hint';
+      const icon = document.createElement('div'); icon.className = 'listen-icon'; icon.textContent = '👂';
+      const txt = document.createElement('div'); txt.className = 'listen-text'; txt.textContent = L().listenText;
+      wrap.appendChild(icon); wrap.appendChild(txt); dots.appendChild(wrap);
+      return;
+    }
+    if (count === 0) {
+      const hint = document.createElement('div'); hint.className = 'empty-hint'; hint.textContent = L().emptyHint;
+      dots.appendChild(hint); return;
+    }
+    for (let i = 0; i < count; i++) {
+      const s = document.createElement('span');
+      s.className = 'num-emoji'; s.textContent = emoji;
+      s.style.animationDelay = (i * 0.04) + 's';
+      dots.appendChild(s);
+    }
+  }
+  function renderNumberCards(nums) {
+    const board = document.getElementById('numbersBoard');
+    board.innerHTML = '';
+    const colors = shuffle([0,1,2,3,4,5]).slice(0, 4);
+    nums.forEach(function(num, i){
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'card c' + colors[i] + ' in';
+      btn.setAttribute('aria-label', 'Number ' + num);
+      const span = document.createElement('span');
+      span.className = 'card-number'; span.textContent = num;
+      btn.appendChild(span);
+      btn.addEventListener('animationend', function(){ btn.classList.remove('in'); }, { once:true });
+      btn.addEventListener('click', function(){ onNumberTap(btn, num); });
+      board.appendChild(btn);
+    });
+  }
+  function onNumberTap(el, num) {
+    unlockAudio(); playTap();
+    const g = games.numbers;
+    if (!g.playing || g.locked) return;
+    if (num === g.target) {
+      const praise = randomOf(PRAISE[lang]) + ' ' + L().correctNumber.replace('{n}', NUMBER_NAME[lang][g.target]);
+      if (numbersMode === 'listen') {
+        renderNumbersPrompt(g.target, g.emoji, 'count');
+        onCorrect('numbers', el, praise, 2200);
+      } else {
+        onCorrect('numbers', el, praise);
+      }
+    } else {
+      if (numbersMode === 'listen') onWrong('numbers', el, g.question);
+      else onWrong('numbers', el);
+    }
+  }
+
+  function updateFlagsModeBtn() {
+    const btn = document.getElementById('flagsModeBtn');
+    if (!btn) return;
+    if (flagsMode === 'find') { btn.textContent = '📊'; btn.classList.remove('active-mode'); }
+    else { btn.textContent = '🎧'; btn.classList.add('active-mode'); }
+  }
+  function startFlagsRound() {
+    const g = games.flags;
+    const target = pickTarget('flags');
+    if (!target) { finishSession('flags'); return; }
+    g.target = target;
+    const distractors = pickDistractors('flags', target, 3);
+    const chosen = shuffle([target].concat(distractors));
+    if (flagsMode === 'find') {
+      const name = target[lang] || target.ru;
+      g.question = randomOf(L().flagTemplates).replace('{c}', name);
+    } else {
+      g.question = L().flagNameQuestion;
+    }
+    renderFlagsPrompt(target, flagsMode);
+    renderFlagCards(chosen, flagsMode);
+    speak(g.question);
+  }
+  function renderFlagCards(items, mode) {
+    const board = document.getElementById('flagsBoard');
+    board.innerHTML = '';
+    const colors = shuffle([0,1,2,3,4,5]).slice(0, 4);
+    items.forEach(function(item, i){
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'card c' + colors[i] + ' in';
+      const name = item[lang] || item.ru;
+      btn.setAttribute('aria-label', name);
+      if (mode === 'find') {
+        const em = document.createElement('span'); em.className = 'flag-emoji'; em.textContent = item.e;
+        btn.appendChild(em);
+      } else {
+        const lb = document.createElement('span'); lb.className = 'card-name'; lb.textContent = name;
+        btn.appendChild(lb);
+      }
+      btn.addEventListener('animationend', function(){ btn.classList.remove('in'); }, { once:true });
+      btn.addEventListener('click', function(){ onFlagTap(btn, item); });
+      board.appendChild(btn);
+    });
+  }
+  function onFlagTap(el, item) {
+    unlockAudio(); playTap();
+    const g = games.flags;
+    if (!g.playing || g.locked) return;
+    if (item === g.target) {
+      const name = item[lang] || item.ru;
+      const praise = randomOf(PRAISE[lang]) + ' ' + L().correctFlag.replace('{c}', name);
+      onCorrect('flags', el, praise);
+    } else {
+      if (flagsMode === 'find') onWrong('flags', el);
+      else onWrong('flags', el, g.question);
+    }
+  }
+
+  function startOddRound() {
+    const g = games.odd;
+    const s = sessions.odd;
+    const answeredSet = new Set(s.answered);
+
+    const available = [];
+    CATEGORY_KEYS.forEach(function(cat) {
+      CATEGORIES[cat].emojis.forEach(function(e) {
+        if (!answeredSet.has(e)) available.push(e);
+      });
+    });
+
+    if (!available.length) { finishSession('odd'); return; }
+
+    const oddEmoji = randomOf(available);
+    let oddCategory = null;
+    for (let i = 0; i < CATEGORY_KEYS.length; i++) {
+      if (CATEGORIES[CATEGORY_KEYS[i]].emojis.indexOf(oddEmoji) !== -1) {
+        oddCategory = CATEGORY_KEYS[i];
+        break;
+      }
+    }
+    const mainCategories = CATEGORY_KEYS.filter(function(c){ return c !== oddCategory; });
+    const mainCategory = randomOf(mainCategories);
+    const mainEmojis = shuffle(CATEGORIES[mainCategory].emojis.slice()).slice(0, 3);
+
+    const cards = shuffle([oddEmoji].concat(mainEmojis));
+
+    g.target = oddEmoji;
+    g.question = randomOf(L().oddTemplates);
+
+    renderOddCards(cards);
+    speak(g.question);
+  }
+
+  function renderOddCards(cards) {
+    const board = document.getElementById('oddBoard');
+    board.innerHTML = '';
+    const colors = shuffle([0,1,2,3,4,5]).slice(0, 4);
+    cards.forEach(function(emoji, i){
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'card c' + colors[i] + ' in';
+      btn.setAttribute('aria-label', emoji);
+      const em = document.createElement('span');
+      em.className = 'emoji';
+      em.textContent = emoji;
+      btn.appendChild(em);
+      btn.addEventListener('animationend', function(){ btn.classList.remove('in'); }, { once:true });
+      btn.addEventListener('click', function(){ onOddTap(btn, emoji); });
+      board.appendChild(btn);
+    });
+  }
+
+  function onOddTap(el, emoji) {
+    unlockAudio(); playTap();
+    const g = games.odd;
+    if (!g.playing || g.locked) return;
+    if (emoji === g.target) {
+      const item = PICTURE_BY_EMOJI[emoji];
+      const name = item ? ((item[lang] || item.ru).n) : emoji;
+      const praise = randomOf(PRAISE[lang]) + ' ' + L().oddPraise.replace('{n}', name);
+      onCorrect('odd', el, praise);
+    } else onWrong('odd', el);
+  }
+
+  function burstConfetti(el) {
+    const rect = el.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const chars = ['⭐','🌟','✨','🎉','💫','🎈','🌈','💖'];
+    for (let i = 0; i < 28; i++) {
+      const s = document.createElement('span');
+      s.className = 'confetti';
+      s.textContent = randomOf(chars);
+      const dur = 1.1 + Math.random() * 1.0;
+      const dx = (Math.random() - 0.5) * rect.width * 2.4;
+      const rot = (Math.random() * 720 - 360) + 'deg';
+      s.style.left = cx + 'px'; s.style.top = cy + 'px';
+      s.style.fontSize = (14 + Math.random() * 28) + 'px';
+      s.style.animationDuration = dur + 's';
+      s.style.setProperty('--dx', dx + 'px');
+      s.style.setProperty('--rot', rot);
+      fx.appendChild(s);
+      setTimeout(function(){ s.remove(); }, dur * 1000 + 250);
+    }
+  }
+
+  function refreshSettingsUI() {
+    const s = L().settings;
+    const voiceBtn = document.getElementById('voiceToggle');
+    if (voiceMode === 'auto') { voiceBtn.textContent = s.voiceAuto; voiceBtn.classList.add('active'); }
+    else { voiceBtn.textContent = s.voiceNative; voiceBtn.classList.remove('active'); }
+    const hintBtn = document.getElementById('hintToggle');
+    if (hintLetters) { hintBtn.textContent = s.hintShow; hintBtn.classList.add('active'); }
+    else { hintBtn.textContent = s.hintHide; hintBtn.classList.remove('active'); }
+  }
+  function openSettings() { refreshSettingsUI(); modalEl.classList.add('active'); }
+  function closeSettings() { modalEl.classList.remove('active'); }
+
+  document.querySelectorAll('.menu-card').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      unlockAudio(); playTap(); startGame(btn.dataset.game);
+    });
+  });
+  document.querySelectorAll('[data-action="home"]').forEach(function(btn){
+    btn.addEventListener('click', function(){ playTap(); backToMenu(); });
+  });
+  document.querySelectorAll('[data-action="repeat"]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      unlockAudio();
+      const g = games[btn.dataset.game];
+      if (!g) return;
+      if (g.locked) return;
+      if (g.question) speak(g.question);
+    });
+  });
+  document.querySelector('[data-action="settings"]').addEventListener('click', function(){ playTap(); openSettings(); });
+
+  document.querySelectorAll('.lang-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      const newLang = btn.dataset.lang;
+      if (newLang === lang) return;
+      lang = newLang;
+      try { localStorage.setItem('gameLang', lang); } catch(e) {}
+      stopAllSpeech();
+      speechUnlocked = false;
+      backToMenu();
+      applyLanguage();
+      pickBestVoice();
+      const greetings = { ru:'Привет!', en:'Hello!', tt:'Сәлам!' };
+      setTimeout(function(){ speak(greetings[lang]); }, 200);
+    });
+  });
+
+  document.getElementById('numbersModeBtn').addEventListener('click', function(){
+    numbersMode = (numbersMode === 'count') ? 'listen' : 'count';
+    try { localStorage.setItem('numbersMode', numbersMode); } catch(e) {}
+    updateNumbersModeBtn();
+    showToast(numbersMode === 'count' ? L().toasts.countMode : L().toasts.listenMode);
+    if (games.numbers.playing) {
+      roundGeneration++;
+      if (games.numbers.timer) { clearTimeout(games.numbers.timer); games.numbers.timer = null; }
+      games.numbers.locked = false;
+      stopAllSpeech();
+      startNumbersRound();
+    }
+  });
+
+  document.getElementById('flagsModeBtn').addEventListener('click', function(){
+    flagsMode = (flagsMode === 'find') ? 'name' : 'find';
+    try { localStorage.setItem('flagsMode', flagsMode); } catch(e) {}
+    updateFlagsModeBtn();
+    showToast(flagsMode === 'find' ? L().toasts.flagsFindMode : L().toasts.flagsNameMode);
+    if (games.flags.playing) {
+      roundGeneration++;
+      if (games.flags.timer) { clearTimeout(games.flags.timer); games.flags.timer = null; }
+      games.flags.locked = false;
+      stopAllSpeech();
+      startFlagsRound();
+    }
+  });
+
+  document.getElementById('modalClose').addEventListener('click', closeSettings);
+  modalEl.addEventListener('click', function(e){ if (e.target === modalEl) closeSettings(); });
+  document.getElementById('voiceToggle').addEventListener('click', function(){
+    voiceMode = (voiceMode === 'auto') ? 'native' : 'auto';
+    try { localStorage.setItem('voiceMode', voiceMode); } catch(e) {}
+    stopAllSpeech();
+    refreshSettingsUI();
+    showToast(voiceMode === 'auto' ? L().toasts.voiceAuto : L().toasts.voiceNative);
+    const greetings = { ru:'Привет!', en:'Hello!', tt:'Сәлам!' };
+    setTimeout(function(){ speak(greetings[lang]); }, 200);
+  });
+  document.getElementById('hintToggle').addEventListener('click', function(){
+    hintLetters = !hintLetters;
+    try { localStorage.setItem('hintLetters', hintLetters ? '1' : '0'); } catch(e) {}
+    refreshSettingsUI();
+    showToast(hintLetters ? L().toasts.hintOn : L().toasts.hintOff);
+  });
+  document.getElementById('resetProgress').addEventListener('click', function(){
+    if (!confirm(L().settings.resetConfirm)) return;
+    progress[lang] = emptyProgress();
+    saveProgress();
+    updateBadges();
+    GAME_KEYS.forEach(updateScoreUI);
+    showToast(L().settings.resetDone);
+  });
+
+  document.getElementById('statsReplay').addEventListener('click', function(){
+    playTap();
+    const last = finishSession._lastGame;
+    if (last) startGame(last);
+  });
+  document.getElementById('statsHome').addEventListener('click', function(){
+    playTap();
+    backToMenu();
+  });
+
+  applyLanguage();
+  updateNumbersModeBtn();
+  updateFlagsModeBtn();
+
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden) stopAllSpeech();
+    else {
+      const ctx = getCtx();
+      if (ctx && ctx.state === 'suspended') { try { ctx.resume(); } catch(e) {} }
+    }
+  });
+
+})();
+</script>
+</body>
+</html>
