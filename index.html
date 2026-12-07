@@ -54,6 +54,34 @@
   .lang-btn.tt.active{ background:#27ae60; color:#fff; border-color:#27ae60; }
   .lang-btn:active{ transform:scale(.95); }
 
+  .profile-row{
+    position:absolute;
+    top:calc(env(safe-area-inset-top,0px) + var(--pad));
+    left:calc(env(safe-area-inset-left,0px) + var(--pad));
+    display:flex; gap:5px; z-index:10;
+  }
+  .profile-btn{
+    width:clamp(38px,8vmin,48px);
+    height:clamp(38px,8vmin,48px);
+    border:2px solid rgba(255,255,255,.8);
+    border-radius:50%;
+    background:rgba(255,255,255,.55);
+    font-size:clamp(20px,4.5vmin,28px);
+    cursor:pointer;
+    box-shadow:0 2px 6px rgba(0,0,0,.12);
+    touch-action:manipulation;
+    display:flex; align-items:center; justify-content:center;
+    transition:transform .12s, background .2s, border-color .2s;
+    padding:0; line-height:1;
+    font-family:inherit;
+  }
+  .profile-btn:active{ transform:scale(.92); }
+  .profile-btn.active{
+    background:#fff;
+    border-color:#5b3cbf;
+    box-shadow:0 0 0 3px rgba(91,60,191,.35);
+  }
+
   .menu-title{
     font-size:clamp(1.2rem,5vmin,2.4rem); color:#5b3cbf;
     text-shadow:0 2px 0 #fff,0 4px 12px rgba(91,60,191,.28);
@@ -435,6 +463,10 @@
 <body>
 
 <div class="screen menu-screen active" id="menuScreen">
+  <div class="profile-row">
+    <button class="profile-btn" data-child="girl" type="button" aria-label="Девочка">👧</button>
+    <button class="profile-btn" data-child="boy" type="button" aria-label="Мальчик">👦</button>
+  </div>
   <div class="lang-row">
     <button class="lang-btn" data-lang="ru" type="button">RU</button>
     <button class="lang-btn" data-lang="en" type="button">EN</button>
@@ -1010,7 +1042,46 @@
   try { const s = localStorage.getItem('gameLang'); if (s === 'ru' || s === 'en' || s === 'tt') lang = s; } catch(e) {}
   function L() { return T[lang]; }
 
-  const PROGRESS_KEY = 'game_progress_v8';
+  let child = null;
+  try { const c = localStorage.getItem('gameChild'); if (c === 'girl' || c === 'boy') child = c; } catch(e) {}
+
+  const CHILD_NAMES = {
+    girl: { ru:'Ралина', en:'Ralina', tt:'Ралина' },
+    boy:  { ru:'Данир', en:'Danir', tt:'Данир' }
+  };
+
+  function childName() {
+    if (!child) return null;
+    return CHILD_NAMES[child][lang] || CHILD_NAMES[child].ru;
+  }
+
+  function childGreeting() {
+    const name = childName();
+    const greetings = {
+      ru: name ? ('Привет, ' + name + '!') : 'Привет!',
+      en: name ? ('Hello, ' + name + '!') : 'Hello!',
+      tt: name ? ('Сәлам, ' + name + '!') : 'Сәлам!'
+    };
+    return greetings[lang];
+  }
+
+  function childFinishPraise() {
+    const name = childName();
+    const messages = {
+      ru: name ? ('Молодец, ' + name + '! Все ответы правильные!') : 'Молодец! Все ответы правильные!',
+      en: name ? ('Well done, ' + name + '! All done!') : 'Great job! All done!',
+      tt: name ? ('Афәрин, ' + name + '! Барысы да дөрес!') : 'Афәрин! Барысы да дөрес!'
+    };
+    return messages[lang];
+  }
+
+  function updateProfileUI() {
+    document.querySelectorAll('.profile-btn').forEach(function(b){
+      b.classList.toggle('active', b.dataset.child === child);
+    });
+  }
+
+  const PROGRESS_KEY = 'game_progress_v9';
   const GAME_KEYS = ['animals','missing','numbers','flags','odd'];
 
   function emptyProgress() {
@@ -1288,6 +1359,7 @@
     if (flagsCard) flagsCard.classList.toggle('hidden', lang === 'tt');
     refreshSettingsUI();
     document.querySelectorAll('.lang-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.lang === lang); });
+    updateProfileUI();
     updateBadges();
   }
 
@@ -1472,8 +1544,7 @@
     roundGeneration++;
     showScreen('stats');
     setTimeout(function(){
-      const messages = { ru:'Молодец! Все ответы правильные!', en:'Great job! All done!', tt:'Афәрин! Барысы да дөрес!' };
-      speak(messages[lang] || messages.ru);
+      speak(childFinishPraise());
     }, 400);
   }
 
@@ -1893,6 +1964,27 @@
   });
   document.querySelector('[data-action="settings"]').addEventListener('click', function(){ playTap(); openSettings(); });
 
+  document.querySelectorAll('.profile-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      const newChild = btn.dataset.child;
+      if (child === newChild) {
+        child = null;
+        try { localStorage.removeItem('gameChild'); } catch(e) {}
+      } else {
+        child = newChild;
+        try { localStorage.setItem('gameChild', child); } catch(e) {}
+      }
+      updateProfileUI();
+      unlockAudio(); playTap();
+      stopAllSpeech();
+      speechUnlocked = false;
+      setTimeout(function(){
+        unlockAudio();
+        speak(childGreeting());
+      }, 150);
+    });
+  });
+
   document.querySelectorAll('.lang-btn').forEach(function(btn){
     btn.addEventListener('click', function(){
       const newLang = btn.dataset.lang;
@@ -1904,8 +1996,7 @@
       backToMenu();
       applyLanguage();
       pickBestVoice();
-      const greetings = { ru:'Привет!', en:'Hello!', tt:'Сәлам!' };
-      setTimeout(function(){ speak(greetings[lang]); }, 200);
+      setTimeout(function(){ speak(childGreeting()); }, 200);
     });
   });
 
@@ -1945,8 +2036,7 @@
     stopAllSpeech();
     refreshSettingsUI();
     showToast(voiceMode === 'auto' ? L().toasts.voiceAuto : L().toasts.voiceNative);
-    const greetings = { ru:'Привет!', en:'Hello!', tt:'Сәлам!' };
-    setTimeout(function(){ speak(greetings[lang]); }, 200);
+    setTimeout(function(){ speak(childGreeting()); }, 200);
   });
   document.getElementById('hintToggle').addEventListener('click', function(){
     hintLetters = !hintLetters;
@@ -1976,6 +2066,7 @@
   applyLanguage();
   updateNumbersModeBtn();
   updateFlagsModeBtn();
+  updateProfileUI();
 
   document.addEventListener('visibilitychange', function(){
     if (document.hidden) stopAllSpeech();
