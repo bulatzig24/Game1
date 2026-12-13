@@ -814,21 +814,21 @@
   ];
 
   const ANIMAL_SOUNDS = [
-    { e:'🐱', name:{ru:'Котик',en:'Cat',tt:'Мәче'},       sound:{ru:'Мяу!',en:'Meow!',tt:'Мияу!'} },
-    { e:'🐶', name:{ru:'Собачка',en:'Dog',tt:'Эт'},        sound:{ru:'Гав-гав!',en:'Woof!',tt:'Һау-һау!'} },
-    { e:'🐮', name:{ru:'Корова',en:'Cow',tt:'Сыер'},       sound:{ru:'Муу!',en:'Moo!',tt:'Мө-мө!'} },
-    { e:'🐑', name:{ru:'Овечка',en:'Sheep',tt:'Сарык'},    sound:{ru:'Бе-е!',en:'Baa!',tt:'Бә-бә!'} },
-    { e:'🐔', name:{ru:'Петух',en:'Rooster',tt:'Әтәч'},    sound:{ru:'Кукареку!',en:'Cock-a-doodle-doo!',tt:'Кикри-күк!'} },
-    { e:'🐷', name:{ru:'Свинка',en:'Pig',tt:'Дуңгыз'},     sound:{ru:'Хрю-хрю!',en:'Oink!',tt:'Хру-хру!'} },
-    { e:'🦁', name:{ru:'Лев',en:'Lion',tt:'Арслан'},       sound:{ru:'Рррр!',en:'Roar!',tt:'Ыррр!'} },
-    { e:'🐸', name:{ru:'Лягушка',en:'Frog',tt:'Бака'},     sound:{ru:'Ква-ква!',en:'Ribbit!',tt:'Квак-квак!'} },
-    { e:'🦆', name:{ru:'Утка',en:'Duck',tt:'Үрдәк'},       sound:{ru:'Кря-кря!',en:'Quack!',tt:'Кряк-кряк!'} },
-    { e:'🐴', name:{ru:'Лошадка',en:'Horse',tt:'Ат'},      sound:{ru:'Иго-го!',en:'Neigh!',tt:'Һи-һи!'} },
-    { e:'🦉', name:{ru:'Сова',en:'Owl',tt:'Ябалак'},       sound:{ru:'Угу!',en:'Hoo!',tt:'Уку!'} },
-    { e:'🐝', name:{ru:'Пчёлка',en:'Bee',tt:'Бал корты'},  sound:{ru:'Жжж!',en:'Bzzz!',tt:'Жжж!'} },
-    { e:'🐭', name:{ru:'Мышка',en:'Mouse',tt:'Тычкан'},    sound:{ru:'Пи-пи!',en:'Squeak!',tt:'Пи-пи!'} },
-    { e:'🐺', name:{ru:'Волк',en:'Wolf',tt:'Бүре'},        sound:{ru:'Аууу!',en:'Awoo!',tt:'Аууу!'} },
-    { e:'🐻', name:{ru:'Мишка',en:'Bear',tt:'Аю'},         sound:{ru:'Рррр!',en:'Growl!',tt:'Ыррр!'} }
+    { e:'🐱', name:{ru:'Котик',en:'Cat',tt:'Мәче'},       sound:{ru:'Мяу!',en:'Meow!',tt:'Мияу!'}, file:'sounds/cat.mp3' },
+    { e:'🐶', name:{ru:'Собачка',en:'Dog',tt:'Эт'},        sound:{ru:'Гав-гав!',en:'Woof!',tt:'Һау-һау!'}, file:'sounds/dog.mp3' },
+    { e:'🐮', name:{ru:'Корова',en:'Cow',tt:'Сыер'},       sound:{ru:'Муу!',en:'Moo!',tt:'Мө-мө!'}, file:'sounds/cow.mp3' },
+    { e:'🐑', name:{ru:'Овечка',en:'Sheep',tt:'Сарык'},    sound:{ru:'Бе-е!',en:'Baa!',tt:'Бә-бә!'}, file:'sounds/sheep.mp3' },
+    { e:'🐔', name:{ru:'Петух',en:'Rooster',tt:'Әтәч'},    sound:{ru:'Кукареку!',en:'Cock-a-doodle-doo!',tt:'Кикри-күк!'}, file:'sounds/rooster.mp3' },
+    { e:'🐷', name:{ru:'Свинка',en:'Pig',tt:'Дуңгыз'},     sound:{ru:'Хрю-хрю!',en:'Oink!',tt:'Хру-хру!'}, file:'sounds/pig.mp3' },
+    { e:'🦁', name:{ru:'Лев',en:'Lion',tt:'Арслан'},       sound:{ru:'Рррр!',en:'Roar!',tt:'Ыррр!'}, file:'sounds/lion.mp3' },
+    { e:'🐸', name:{ru:'Лягушка',en:'Frog',tt:'Бака'},     sound:{ru:'Ква-ква!',en:'Ribbit!',tt:'Квак-квак!'}, file:'sounds/frog.mp3' },
+    { e:'🦆', name:{ru:'Утка',en:'Duck',tt:'Үрдәк'},       sound:{ru:'Кря-кря!',en:'Quack!',tt:'Кряк-кряк!'}, file:'sounds/duck.mp3' },
+    { e:'🐴', name:{ru:'Лошадка',en:'Horse',tt:'Ат'},      sound:{ru:'Иго-го!',en:'Neigh!',tt:'Һи-һи!'}, file:'sounds/horse.mp3' },
+    { e:'🦉', name:{ru:'Сова',en:'Owl',tt:'Ябалак'},       sound:{ru:'Угу!',en:'Hoo!',tt:'Уку!'}, file:'sounds/owl.mp3' },
+    { e:'🐝', name:{ru:'Пчёлка',en:'Bee',tt:'Бал корты'},  sound:{ru:'Жжж!',en:'Bzzz!',tt:'Жжж!'}, file:'sounds/bee.mp3' },
+    { e:'🐭', name:{ru:'Мышка',en:'Mouse',tt:'Тычкан'},    sound:{ru:'Пи-пи!',en:'Squeak!',tt:'Пи-пи!'}, file:'sounds/mouse.mp3' },
+    { e:'🐺', name:{ru:'Волк',en:'Wolf',tt:'Бүре'},        sound:{ru:'Аууу!',en:'Awoo!',tt:'Аууу!'}, file:'sounds/wolf.mp3' },
+    { e:'🐻', name:{ru:'Мишка',en:'Bear',tt:'Аю'},         sound:{ru:'Рррр!',en:'Growl!',tt:'Ыррр!'}, file:'sounds/bear.mp3' }
   ];
 
   const STICKERS = [
@@ -1089,6 +1089,8 @@
   try { const rn = localStorage.getItem('gameRest'); if (rn === '0') restOn = false; } catch(e) {}
 
   let audioCtx = null, audioUnlocked = false, speechUnlocked = false;
+  let currentMp3Audio = null; // Глобальная переменная для mp3
+
   function getCtx() {
     if (!audioCtx) { try { const AC = window.AudioContext || window.webkitAudioContext; audioCtx = new AC(); } catch(e) { audioCtx = null; } }
     return audioCtx;
@@ -1129,6 +1131,29 @@
   function playWrong() { if (!soundOn) return; const ctx = getCtx(); if (!ctx) return; if (ctx.state === 'suspended') { try { ctx.resume(); } catch(e) {} } const t = ctx.currentTime + 0.02; tone(392.00, t, 0.14, 0.16, 'sine'); tone(311.13, t + 0.14, 0.20, 0.16, 'sine'); }
   function playFanfare() { if (!soundOn) return; const ctx = getCtx(); if (!ctx) return; if (ctx.state === 'suspended') { try { ctx.resume(); } catch(e) {} } const t = ctx.currentTime + 0.02; const notes = [[523.25,0,0.14],[523.25,0.15,0.14],[523.25,0.30,0.14],[523.25,0.45,0.28],[415.30,0.75,0.28],[466.16,1.05,0.28],[523.25,1.35,0.55]]; notes.forEach(function(n){ tone(n[0], t + n[1], n[2], 0.26, 'sine'); }); }
 
+  function playMp3(file, onEnd) {
+    if (!file) { if (onEnd) try{onEnd()}catch(e){} return; }
+    stopAllSpeech();
+    if (currentMp3Audio) {
+      try { currentMp3Audio.pause(); currentMp3Audio.currentTime = 0; } catch(e) {}
+    }
+    currentMp3Audio = new Audio(file);
+    currentMp3Audio.volume = 1;
+    
+    let called = false;
+    function finish() {
+      if (called) return;
+      called = true;
+      if (onEnd) try{onEnd()}catch(e){}
+    }
+    
+    currentMp3Audio.onended = finish;
+    currentMp3Audio.onerror = finish;
+    
+    const p = currentMp3Audio.play();
+    if (p && p.catch) p.catch(finish);
+  }
+
   const synth = window.speechSynthesis || null;
   let nativeVoice = null, currentTtsAudio = null;
   let speechToken = 0;
@@ -1163,6 +1188,7 @@
   function stopAllSpeech() {
     if (synth) { try { synth.cancel(); } catch(e) {} }
     if (currentTtsAudio) { try { currentTtsAudio.pause(); currentTtsAudio.currentTime = 0; } catch(e) {} currentTtsAudio = null; }
+    if (currentMp3Audio) { try { currentMp3Audio.pause(); currentMp3Audio.currentTime = 0; } catch(e) {} currentMp3Audio = null; } // Останавливаем mp3
   }
   function speakNative(text, token, onEnd) {
     if (!synth || !text) { if (onEnd) try{onEnd()}catch(e){} return; }
@@ -1854,16 +1880,50 @@
     g.question = L().soundsQuestion.replace('{s}', snd);
     renderSoundsPrompt(target);
     renderSoundCards(chosen);
+    
+    // Играем вопрос голосом, но через 500 мс запускаем mp3
     speak(g.question);
+    setTimeout(() => {
+      if (g.target === target && g.playing && !g.locked) {
+        playMp3(target.file);
+      }
+    }, 500);
   }
   function onSoundTap(el, item) {
     unlockAudio(); playTap();
     const g = games.sounds;
     if (!g.playing || g.locked) return;
     if (item === g.target) {
+      g.locked = true;
+      el.classList.add('correct');
+      playCorrect();
       const name = item.name[lang] || item.name.ru;
-      onCorrect('sounds', el, L().soundsPraise.replace('{n}', name));
-    } else onWrong('sounds', el);
+      const praise = L().soundsPraise.replace('{n}', name);
+      
+      // Сначала хвалим голосом, затем (по окончании) играем звук животного и переходим дальше
+      speak(praise, () => {
+        playMp3(item.file, () => {
+          // После проигрывания mp3 эмулируем логику onCorrect без повторного вызова speak
+          pg().stars.sounds++;
+          g.streak++;
+          if (g.streak > pg().bestStreak.sounds) pg().bestStreak.sounds = g.streak;
+          const s = sessions.sounds;
+          const key = itemKey('sounds', g.target);
+          if (s.answered.indexOf(key) === -1) s.answered.push(key);
+          saveProgress();
+          updateScoreUI('sounds'); updateSessionProgress('sounds');
+          bumpScore('sounds'); if (g.streak >= 2) bumpStreak('sounds');
+          if (pg().stars.sounds % 10 === 0) { setTimeout(function(){ playFanfare(); showMilestone('🎉 ' + pg().stars.sounds + ' ⭐'); }, 350); }
+          
+          const isLast = s.answered.length >= s.total;
+          g.locked = false;
+          if (isLast) { finishSession('sounds'); return; }
+          startSoundsRound();
+        });
+      });
+    } else {
+      onWrong('sounds', el, g.question);
+    }
   }
 
   function burstConfetti(el) {
@@ -1922,7 +1982,12 @@
       const g = games[btn.dataset.game];
       if (!g) return;
       if (g.locked) return;
-      if (g.question) speak(g.question);
+      
+      if (btn.dataset.game === 'sounds' && g.target) {
+        playMp3(g.target.file);
+      } else if (g.question) {
+        speak(g.question);
+      }
     });
   });
   document.querySelector('[data-action="settings"]').addEventListener('click', function(){ playTap(); openSettings(); });
