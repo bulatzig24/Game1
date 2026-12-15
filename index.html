@@ -402,7 +402,7 @@
       <button class="menu-card sounds-card" data-game="sounds" type="button">
         <span class="menu-emoji">🔊</span>
         <span class="menu-label" id="labelSounds">Звуки</span>
-        <span class="menu-hint" id="hintSounds">Кто как говорит?</span>
+        <span class="menu-hint" id="hintSounds">Угадай по звуку</span>
         <span class="menu-badge" id="soundsBadge">⭐ 0</span>
       </button>
     </div>
@@ -903,7 +903,7 @@
       flagNameQuestion:'Флаг какой страны?', correctFlag:'{c}!',
       oddTemplates: ['Что здесь лишнее?', 'Найди лишнее!', 'Что не подходит?'],
       oddPraise: 'Лишнее — {n}!',
-      soundsQuestionTemplates: ['Чей это голос?', 'Кто это сказал?', 'Угадай, кто это?'],
+      soundsIntro: 'Угадай по звуку',
       soundsPraise: 'Правильно! Это {n}!',
       tryAgain:'Попробуй ещё раз', tryAgainFull:'Попробуй ещё раз. {q}',
       pictureTemplates: null,
@@ -942,7 +942,7 @@
       flagNameQuestion:'Which country is this flag?', correctFlag:'{c}!',
       oddTemplates: ['What\'s different?', 'Find the odd one!', 'Which one doesn\'t belong?'],
       oddPraise: 'The odd one is {n}!',
-      soundsQuestionTemplates: ['Whose voice is this?', 'Who said that?', 'Guess who it is?'],
+      soundsIntro: 'Guess by the sound',
       soundsPraise: 'Correct! It\'s the {n}!',
       tryAgain:'Try again', tryAgainFull:'Try again. {q}',
       pictureTemplates: null,
@@ -981,7 +981,7 @@
       flagNameQuestion:'Бу нинди ил флагы?', correctFlag:'{c}!',
       oddTemplates: ['Нәрсә артык?', 'Артык нәрсәне тап!', 'Нәрсә туры килми?'],
       oddPraise: 'Артык — {n}!',
-      soundsQuestionTemplates: ['Бу кемнең тавышы?', 'Кем әйтте?', 'Бу кем?'],
+      soundsIntro: 'Тавыштан тап',
       soundsPraise: 'Дөрес! Бу {n}!',
       tryAgain:'Тагын бер тапкыр', tryAgainFull:'Тагын бер тапкыр. {q}',
       pictureTemplates: ['Тап: {n}!', '{n} кайда?', 'Күрсәт: {n}!'],
@@ -1456,7 +1456,16 @@
     else if (name === 'numbers') startNumbersRound();
     else if (name === 'flags') startFlagsRound();
     else if (name === 'odd') startOddRound();
-    else if (name === 'sounds') startSoundsRound();
+    else if (name === 'sounds') {
+      // Один раз при входе говорим «Угадай по звуку», затем стартуем первый раунд
+      speak(L().soundsIntro, function(){
+        startSoundsRound();
+      });
+      // Страховка: если диктор молчит — всё равно стартуем
+      setTimeout(function(){
+        if (games.sounds.playing && !games.sounds.target) startSoundsRound();
+      }, 2500);
+    }
   }
 
   function updateScoreUI(name) {
@@ -1914,24 +1923,10 @@
     g.target = target;
     const distractors = pickDistractors('sounds', target, 3);
     const chosen = shuffle([target].concat(distractors));
-    // Фраза без звукоподражания (чередование)
-    g.question = randomOf(L().soundsQuestionTemplates);
     renderSoundsPrompt(target);
     renderSoundCards(chosen);
-    // Синхронизация: сначала диктор, затем mp3 в onEnd
-    const roundGen = ++roundGeneration;
-    let mp3Started = false;
-    function startMp3IfStillValid() {
-      if (mp3Started) return;
-      if (roundGen !== roundGeneration) return;
-      if (!games.sounds.playing || games.sounds.locked) return;
-      if (games.sounds.target !== target) return;
-      mp3Started = true;
-      playMp3(target.file);
-    }
-    speak(g.question, startMp3IfStillValid);
-    // Страховка: если диктор молчит, запускаем mp3 через 2.5 сек
-    setTimeout(startMp3IfStillValid, 2500);
+    // Без голосового вопроса: только mp3 (попытка автозапуска)
+    playMp3(target.file);
   }
   function onSoundTap(el, item) {
     unlockAudio();
@@ -1949,7 +1944,6 @@
       const myGen = ++roundGeneration;
       const key = itemKey('sounds', g.target);
       const isLast = (s.answered.indexOf(key) === -1) && (s.answered.length + 1 >= s.total);
-      // Сначала mp3 (внутри жеста), затем похвала и переход
       playMp3(item.file, () => {
         if (myGen !== roundGeneration) return;
         pg().stars.sounds++;
@@ -1980,7 +1974,7 @@
         }, 2200);
       });
     } else {
-      onWrong('sounds', el, g.question);
+      onWrong('sounds', el);
     }
   }
 
