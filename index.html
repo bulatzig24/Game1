@@ -485,7 +485,7 @@
 
 <div class="screen" id="soundsScreen">
   <header class="header">
-    <h1 class="title" id="titleSounds">🔊 Кто как говорит?</h1>
+    <h1 class="title" id="titleSounds">🔊 Угадай по звуку</h1>
     <button class="icon-btn" data-action="home" type="button" aria-label="Home">🏠</button>
     <div class="score" id="soundsScore">⭐ 0</div>
     <div class="streak" id="soundsStreak">🔥 0</div>
@@ -878,8 +878,8 @@
     ru: {
       menuTitle: '🎮 Выбери игру',
       labels: { animals:'Картинки', missing:'Пропущенная', numbers:'Цифры', flags:'Флаги', odd:'Лишнее', sounds:'Звуки' },
-      hints: { animals:'Найди картинку', missing:'Буква потерялась?', numbers:'Сколько? Найди цифру', flags:'Найди флаг страны', odd:'Что не подходит?', sounds:'Кто как говорит?' },
-      titles: { animals:'🖼️ Найди картинку!', missing:'🔍 Буква пропала!', numbers:'🔢 Найди цифру!', flags:'🚩 Найди флаг!', odd:'🧠 Что лишнее?', sounds:'🔊 Кто как говорит?' },
+      hints: { animals:'Найди картинку', missing:'Буква потерялась?', numbers:'Сколько? Найди цифру', flags:'Найди флаг страны', odd:'Что не подходит?', sounds:'Угадай по звуку' },
+      titles: { animals:'🖼️ Найди картинку!', missing:'🔍 Буква пропала!', numbers:'🔢 Найди цифру!', flags:'🚩 Найди флаг!', odd:'🧠 Что лишнее?', sounds:'🔊 Угадай по звуку' },
       statsTitle: '🎉 Готово!', repeat: '🔊 Повторить',
       statsGameName: { animals:'Картинки', missing:'Пропущенная', numbers:'Цифры', flags:'Флаги', odd:'Лишнее', sounds:'Звуки' },
       statsLabels: { correct:'Пройдено', errors:'Ошибок', time:'Время', bestStreak:'Лучшая серия', replay:'🔁 Играть снова', home:'🏠 В меню' },
@@ -903,7 +903,8 @@
       flagNameQuestion:'Флаг какой страны?', correctFlag:'{c}!',
       oddTemplates: ['Что здесь лишнее?', 'Найди лишнее!', 'Что не подходит?'],
       oddPraise: 'Лишнее — {n}!',
-      soundsQuestion:'Кто говорит {s}?', soundsPraise:'Правильно! Это {n}!',
+      soundsQuestionTemplates: ['Чей это голос?', 'Кто это сказал?', 'Угадай, кто это?'],
+      soundsPraise: 'Правильно! Это {n}!',
       tryAgain:'Попробуй ещё раз', tryAgainFull:'Попробуй ещё раз. {q}',
       pictureTemplates: null,
       collection: '🎁 Моя коллекция', collectionDesc: 'Собирай стикеры за пройденные игры!',
@@ -916,8 +917,8 @@
     en: {
       menuTitle: '🎮 Choose a game',
       labels: { animals:'Pictures', missing:'Missing', numbers:'Numbers', flags:'Flags', odd:'Odd one', sounds:'Sounds' },
-      hints: { animals:'Find the picture', missing:'Which letter is missing?', numbers:'How many? Find the number', flags:'Find the country flag', odd:'What doesn\'t belong?', sounds:'Who says what?' },
-      titles: { animals:'🖼️ Find the picture!', missing:'🔍 Letter is missing!', numbers:'🔢 Find the number!', flags:'🚩 Find the flag!', odd:'🧠 What\'s different?', sounds:'🔊 Who says this?' },
+      hints: { animals:'Find the picture', missing:'Which letter is missing?', numbers:'How many? Find the number', flags:'Find the country flag', odd:'What doesn\'t belong?', sounds:'Guess by the sound' },
+      titles: { animals:'🖼️ Find the picture!', missing:'🔍 Letter is missing!', numbers:'🔢 Find the number!', flags:'🚩 Find the flag!', odd:'🧠 What\'s different?', sounds:'🔊 Guess by the sound' },
       statsTitle: '🎉 Done!', repeat: '🔊 Repeat',
       statsGameName: { animals:'Pictures', missing:'Missing', numbers:'Numbers', flags:'Flags', odd:'Odd one', sounds:'Sounds' },
       statsLabels: { correct:'Completed', errors:'Errors', time:'Time', bestStreak:'Best streak', replay:'🔁 Play again', home:'🏠 Menu' },
@@ -941,7 +942,8 @@
       flagNameQuestion:'Which country is this flag?', correctFlag:'{c}!',
       oddTemplates: ['What\'s different?', 'Find the odd one!', 'Which one doesn\'t belong?'],
       oddPraise: 'The odd one is {n}!',
-      soundsQuestion:'Who says {s}?', soundsPraise:'Correct! It\'s the {n}!',
+      soundsQuestionTemplates: ['Whose voice is this?', 'Who said that?', 'Guess who it is?'],
+      soundsPraise: 'Correct! It\'s the {n}!',
       tryAgain:'Try again', tryAgainFull:'Try again. {q}',
       pictureTemplates: null,
       collection: '🎁 My collection', collectionDesc: 'Collect stickers for completing games!',
@@ -954,8 +956,8 @@
     tt: {
       menuTitle: '🎮 Уенны сайла',
       labels: { animals:'Рәсемнәр', missing:'Югалган', numbers:'Саннар', flags:'Флаги', odd:'Артык', sounds:'Тавышлар' },
-      hints: { animals:'Рәсемне тап', missing:'Хәреф югалган?', numbers:'Күпме? Санны тап', flags:'Ил флагын тап', odd:'Нәрсә туры килми?', sounds:'Кем ничек сөйли?' },
-      titles: { animals:'🖼️ Рәсемне тап!', missing:'🔍 Хәреф югалган!', numbers:'🔢 Санны тап!', flags:'🚩 Флагны тап!', odd:'🧠 Нәрсә артык?', sounds:'🔊 Кем ничек сөйли?' },
+      hints: { animals:'Рәсемне тап', missing:'Хәреф югалган?', numbers:'Күпме? Санны тап', flags:'Ил флагын тап', odd:'Нәрсә туры килми?', sounds:'Тавыштан тап' },
+      titles: { animals:'🖼️ Рәсемне тап!', missing:'🔍 Хәреф югалган!', numbers:'🔢 Санны тап!', flags:'🚩 Флагны тап!', odd:'🧠 Нәрсә артык?', sounds:'🔊 Тавыштан тап' },
       statsTitle: '🎉 Әзер!', repeat: '🔊 Кабатлау',
       statsGameName: { animals:'Рәсемнәр', missing:'Югалган', numbers:'Саннар', flags:'Флаги', odd:'Артык', sounds:'Тавышлар' },
       statsLabels: { correct:'Үтте', errors:'Хаталар', time:'Вакыт', bestStreak:'Иң озын серия', replay:'🔁 Янә уйнау', home:'🏠 Меню' },
@@ -979,7 +981,8 @@
       flagNameQuestion:'Бу нинди ил флагы?', correctFlag:'{c}!',
       oddTemplates: ['Нәрсә артык?', 'Артык нәрсәне тап!', 'Нәрсә туры килми?'],
       oddPraise: 'Артык — {n}!',
-      soundsQuestion:'{s} дип кем әйтә?', soundsPraise:'Дөрес! Бу {n}!',
+      soundsQuestionTemplates: ['Бу кемнең тавышы?', 'Кем әйтте?', 'Бу кем?'],
+      soundsPraise: 'Дөрес! Бу {n}!',
       tryAgain:'Тагын бер тапкыр', tryAgainFull:'Тагын бер тапкыр. {q}',
       pictureTemplates: ['Тап: {n}!', '{n} кайда?', 'Күрсәт: {n}!'],
       collection: '🎁 Минем коллекция', collectionDesc: 'Уеннар өчен стикерлар җый!',
@@ -1089,8 +1092,9 @@
   try { const rn = localStorage.getItem('gameRest'); if (rn === '0') restOn = false; } catch(e) {}
 
   let audioCtx = null, audioUnlocked = false, speechUnlocked = false;
-  let mp3Audio = null; // Один глобальный Audio для mp3
+  let mp3Audio = null;
   let mp3Unlocked = false;
+  const MP3_VOLUME = 0.5;
 
   function getCtx() {
     if (!audioCtx) { try { const AC = window.AudioContext || window.webkitAudioContext; audioCtx = new AC(); } catch(e) { audioCtx = null; } }
@@ -1114,13 +1118,11 @@
       if (p && p.then) {
         p.then(function(){
           mp3Unlocked = true;
-          try { a.pause(); a.currentTime = 0; a.volume = 1; } catch(e) {}
-        }).catch(function(){
-          // Не удалось разблокировать, попробуем ещё раз при следующем жесте
-        });
+          try { a.pause(); a.currentTime = 0; a.volume = MP3_VOLUME; } catch(e) {}
+        }).catch(function(){});
       } else {
         mp3Unlocked = true;
-        try { a.pause(); a.currentTime = 0; a.volume = 1; } catch(e) {}
+        try { a.pause(); a.currentTime = 0; a.volume = MP3_VOLUME; } catch(e) {}
       }
     } catch(e) {}
   }
@@ -1169,15 +1171,12 @@
     const a = ensureMp3Audio();
     if (!a) { if (onEnd) try{onEnd()}catch(e){} return; }
     if (!file) { if (onEnd) try{onEnd()}catch(e){} return; }
-    // Не вызываем stopAllSpeech(), чтобы не сбросить mp3-разблокировку.
-    // Останавливаем только TTS, если он говорит.
-    if (synth) { try { synth.cancel(); } catch(e) {} }
     try {
       a.onended = null; a.onerror = null;
       a.pause();
       a.currentTime = 0;
       a.src = file;
-      a.volume = 1;
+      a.volume = MP3_VOLUME;
       let called = false;
       function finish() {
         if (called) return;
@@ -1227,7 +1226,6 @@
   function stopAllSpeech() {
     if (synth) { try { synth.cancel(); } catch(e) {} }
     if (currentTtsAudio) { try { currentTtsAudio.pause(); currentTtsAudio.currentTime = 0; } catch(e) {} currentTtsAudio = null; }
-    // НЕ трогаем mp3Audio здесь — чтобы не сбрасывать разблокировку на iOS.
   }
   function speakNative(text, token, onEnd) {
     if (!synth || !text) { if (onEnd) try{onEnd()}catch(e){} return; }
@@ -1916,17 +1914,24 @@
     g.target = target;
     const distractors = pickDistractors('sounds', target, 3);
     const chosen = shuffle([target].concat(distractors));
-    const snd = target.sound[lang] || target.sound.ru;
-    g.question = L().soundsQuestion.replace('{s}', snd);
+    // Фраза без звукоподражания (чередование)
+    g.question = randomOf(L().soundsQuestionTemplates);
     renderSoundsPrompt(target);
     renderSoundCards(chosen);
-    // Голосовой вопрос + попытка mp3 через 500 мс (на iOS сработает, если был тап по меню)
-    speak(g.question);
-    setTimeout(() => {
-      if (games.sounds.target === target && games.sounds.playing && !games.sounds.locked) {
-        playMp3(target.file);
-      }
-    }, 500);
+    // Синхронизация: сначала диктор, затем mp3 в onEnd
+    const roundGen = ++roundGeneration;
+    let mp3Started = false;
+    function startMp3IfStillValid() {
+      if (mp3Started) return;
+      if (roundGen !== roundGeneration) return;
+      if (!games.sounds.playing || games.sounds.locked) return;
+      if (games.sounds.target !== target) return;
+      mp3Started = true;
+      playMp3(target.file);
+    }
+    speak(g.question, startMp3IfStillValid);
+    // Страховка: если диктор молчит, запускаем mp3 через 2.5 сек
+    setTimeout(startMp3IfStillValid, 2500);
   }
   function onSoundTap(el, item) {
     unlockAudio();
@@ -1942,15 +1947,14 @@
       const praise = L().soundsPraise.replace('{n}', name);
       const s = sessions.sounds;
       const myGen = ++roundGeneration;
-      const isLast = (s.answered.indexOf(itemKey('sounds', g.target)) === -1) && (s.answered.length + 1 >= s.total);
-      // Сначала mp3 (внутри жеста — гарантированно играет на iOS), потом голосовая похвала
+      const key = itemKey('sounds', g.target);
+      const isLast = (s.answered.indexOf(key) === -1) && (s.answered.length + 1 >= s.total);
+      // Сначала mp3 (внутри жеста), затем похвала и переход
       playMp3(item.file, () => {
         if (myGen !== roundGeneration) return;
-        // Обновляем прогресс после mp3
         pg().stars.sounds++;
         g.streak++;
         if (g.streak > pg().bestStreak.sounds) pg().bestStreak.sounds = g.streak;
-        const key = itemKey('sounds', g.target);
         if (s.answered.indexOf(key) === -1) s.answered.push(key);
         saveProgress();
         updateScoreUI('sounds'); updateSessionProgress('sounds');
@@ -1958,14 +1962,12 @@
         burstConfetti(el);
         if (pg().stars.sounds % 10 === 0) { setTimeout(function(){ playFanfare(); showMilestone('🎉 ' + pg().stars.sounds + ' ⭐'); }, 350); }
         const actuallyLast = s.answered.length >= s.total;
-        // Голосовая похвала, затем переход
         speak(praise, () => {
           if (myGen !== roundGeneration) return;
           g.locked = false;
           if (actuallyLast) { finishSession('sounds'); return; }
           startSoundsRound();
         });
-        // Страховка: если голос не отработал — всё равно переходим
         setTimeout(() => {
           if (myGen !== roundGeneration) return;
           if (!g.locked) return;
