@@ -300,14 +300,16 @@
   .stats-btn:active{ transform:translateY(3px); }
   .stats-btn.replay{ background:linear-gradient(180deg,#7fe3c4,#0fa98f); }
   .stats-btn.home{ background:linear-gradient(180deg,#ffb347,#ff7f11); }
-  .fab{ position:fixed; right:calc(env(safe-area-inset-right,0px) + 8px);
-    bottom:calc(env(safe-area-inset-bottom,0px) + 64px);
+  .fab{ position:fixed;
+    left:calc(env(safe-area-inset-left,0px) + 8px);
+    bottom:calc(env(safe-area-inset-bottom,0px) + 8px);
     width:56px; height:56px; border:0; border-radius:50%;
     background:linear-gradient(180deg,#ff8ec7,#e91e63); color:#fff;
     font-size:26px; line-height:1; cursor:pointer; z-index:100;
     box-shadow:0 4px 12px rgba(233,30,99,.4),inset 0 2px 0 rgba(255,255,255,.4);
     display:flex; align-items:center; justify-content:center; touch-action:manipulation; }
   .fab:active{ transform:scale(.92); }
+  .fab.hidden{ display:none; }
   .collection-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px;
     margin:10px 0 14px; }
   .sticker{ aspect-ratio:1; display:flex; flex-direction:column;
@@ -1365,7 +1367,12 @@
     updateBadges();
   }
 
-  function showScreen(name) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById(name + 'Screen').classList.add('active'); }
+  function showScreen(name) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(name + 'Screen').classList.add('active');
+    const fab = document.getElementById('fabCollection');
+    if (fab) fab.classList.toggle('hidden', name !== 'menu');
+  }
 
   function backToMenu() {
     roundGeneration++;
@@ -1457,13 +1464,18 @@
     else if (name === 'flags') startFlagsRound();
     else if (name === 'odd') startOddRound();
     else if (name === 'sounds') {
-      // Один раз при входе говорим «Угадай по звуку», затем стартуем первый раунд
+      // Карточки показываем сразу, но mp3 не играем до окончания фразы
+      startSoundsRound(true); // true = не играть mp3 сразу
       speak(L().soundsIntro, function(){
-        startSoundsRound();
+        if (games.sounds.playing && games.sounds.target && !games.sounds.locked) {
+          playMp3(games.sounds.target.file);
+        }
       });
-      // Страховка: если диктор молчит — всё равно стартуем
       setTimeout(function(){
-        if (games.sounds.playing && !games.sounds.target) startSoundsRound();
+        if (games.sounds.playing && games.sounds.target && !games.sounds.locked) {
+          const a = mp3Audio;
+          if (!a || a.paused || a.ended) playMp3(games.sounds.target.file);
+        }
       }, 2500);
     }
   }
@@ -1916,7 +1928,7 @@
     } else onWrong('odd', el);
   }
 
-  function startSoundsRound() {
+  function startSoundsRound(silentStart) {
     const g = games.sounds;
     const target = pickTarget('sounds');
     if (!target) { finishSession('sounds'); return; }
@@ -1925,8 +1937,7 @@
     const chosen = shuffle([target].concat(distractors));
     renderSoundsPrompt(target);
     renderSoundCards(chosen);
-    // Без голосового вопроса: только mp3 (попытка автозапуска)
-    playMp3(target.file);
+    if (!silentStart) playMp3(target.file);
   }
   function onSoundTap(el, item) {
     unlockAudio();
@@ -1944,6 +1955,22 @@
       const myGen = ++roundGeneration;
       const key = itemKey('sounds', g.target);
       const isLast = (s.answered.indexOf(key) === -1) && (s.answered.length + 1 >= s.total);
+      let advanced = false;
+      function advance() {
+        if (advanced) return;
+        if (myGen !== roundGeneration) return;
+        advanced = true;
+        g.locked = false;
+        if (isLast) { finishSession('sounds'); return; }
+        startSoundsRound();
+      }
+      // Страховка: если mp3 завис — всё равно перейдём через 3 сек
+      setTimeout(function(){
+        if (advanced) return;
+        if (myGen !== roundGeneration) return;
+        if (!g.locked) return;
+        advance();
+      }, 3000);
       playMp3(item.file, () => {
         if (myGen !== roundGeneration) return;
         pg().stars.sounds++;
@@ -1956,22 +1983,12 @@
         burstConfetti(el);
         if (pg().stars.sounds % 10 === 0) { setTimeout(function(){ playFanfare(); showMilestone('🎉 ' + pg().stars.sounds + ' ⭐'); }, 350); }
         const actuallyLast = s.answered.length >= s.total;
+        // Похвала, затем переход
         speak(praise, () => {
           if (myGen !== roundGeneration) return;
-          g.locked = false;
-          if (actuallyLast) { finishSession('sounds'); return; }
-          startSoundsRound();
+          if (actuallyLast) { advanced = true; g.locked = false; finishSession('sounds'); return; }
+          advance();
         });
-        setTimeout(() => {
-          if (myGen !== roundGeneration) return;
-          if (!g.locked) return;
-          const isSpeaking = (synth && synth.speaking) || (currentTtsAudio && !currentTtsAudio.paused && !currentTtsAudio.ended);
-          if (!isSpeaking) {
-            g.locked = false;
-            if (actuallyLast) { finishSession('sounds'); return; }
-            startSoundsRound();
-          }
-        }, 2200);
       });
     } else {
       onWrong('sounds', el);
@@ -2158,6 +2175,7 @@
   updateNumbersModeBtn();
   updateFlagsModeBtn();
   updateProfileUI();
+  showScreen('menu');
 
   document.addEventListener('visibilitychange', function(){
     if (document.hidden) stopAllSpeech();
