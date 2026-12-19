@@ -230,10 +230,19 @@
   .card .emoji-grid.cols-3{ grid-template-columns:repeat(3,1fr); }
   .card .emoji-grid.cols-4{ grid-template-columns:repeat(4,1fr); }
   .card .empty-card{ font-size:clamp(1rem,3.5vmin,1.5rem); font-weight:800; opacity:.75; }
-  .card.color-card{ background:var(--c,#e74c3c); }
-  .card.color-card .color-name{ font-size:clamp(1.1rem,4.5vmin,1.8rem); font-weight:900;
-    pointer-events:none; text-shadow:0 2px 4px rgba(0,0,0,.35); text-align:center;
-    padding:8px; line-height:1.1; }
+  .card.color-card{ background:#e74c3c; }
+.card.color-card .color-name{
+  font-size:clamp(1.1rem,4.5vmin,1.8rem);
+  font-weight:900;
+  pointer-events:none;
+  color:#fff;
+  text-shadow:0 2px 4px rgba(0,0,0,.55), 0 0 8px rgba(0,0,0,.35);
+  text-align:center;
+  padding:6px 12px;
+  line-height:1.1;
+  background:rgba(0,0,0,.18);
+  border-radius:12px;
+}
   .card.shape-card{ background:linear-gradient(180deg,var(--a,#c6a6ff),var(--b,#7a3fe0)); }
   .card.shape-card .shape-symbol{ font-size:clamp(4rem,28vmin,12rem); line-height:1;
     pointer-events:none; text-shadow:0 3px 0 rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.22); }
@@ -1782,20 +1791,20 @@
     });
   }
   function renderColorCards(items) {
-    const board = document.getElementById('colorsBoard');
-    board.innerHTML = '';
-    items.forEach(function(item, i){
-      const name = item[lang] || item.ru;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'card in';
-      btn.style.setProperty('--c', item.hex);
-      btn.setAttribute('aria-label', name);
-      btn.innerHTML = '<span class="color-name">' + name + '</span>';
-      btn.addEventListener('animationend', function(){ btn.classList.remove('in'); }, { once:true });
-      btn.addEventListener('click', function(){ onColorTap(btn, item); });
-      board.appendChild(btn);
-    });
+  const board = document.getElementById('colorsBoard');
+  board.innerHTML = '';
+  items.forEach(function(item, i){
+    const name = item[lang] || item.ru;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'card color-card in';
+    btn.style.background = item.hex;
+    btn.setAttribute('aria-label', name);
+    btn.innerHTML = '<span class="color-name">' + name + '</span>';
+    btn.addEventListener('animationend', function(){ btn.classList.remove('in'); }, { once:true });
+    btn.addEventListener('click', function(){ onColorTap(btn, item); });
+    board.appendChild(btn);
+  });
   }
   function renderShapeCards(items) {
     const board = document.getElementById('shapesBoard');
