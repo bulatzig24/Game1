@@ -1464,8 +1464,7 @@
     else if (name === 'flags') startFlagsRound();
     else if (name === 'odd') startOddRound();
     else if (name === 'sounds') {
-      // Карточки показываем сразу, но mp3 не играем до окончания фразы
-      startSoundsRound(true); // true = не играть mp3 сразу
+      startSoundsRound(true);
       speak(L().soundsIntro, function(){
         if (games.sounds.playing && games.sounds.target && !games.sounds.locked) {
           playMp3(games.sounds.target.file);
@@ -1940,58 +1939,55 @@
     if (!silentStart) playMp3(target.file);
   }
   function onSoundTap(el, item) {
-  function onSoundTap(el, item) {
-  unlockAudio();
-  unlockMp3();
-  playTap();
-  const g = games.sounds;
-  if (!g.playing || g.locked) return;
-  if (item === g.target) {
-    g.locked = true;
-    el.classList.add('correct');
-    playCorrect();
-    const s = sessions.sounds;
-    const key = itemKey('sounds', g.target);
-    // Прогресс — сразу при нажатии (не ждём окончания mp3)
-    pg().stars.sounds++;
-    g.streak++;
-    if (g.streak > pg().bestStreak.sounds) pg().bestStreak.sounds = g.streak;
-    if (s.answered.indexOf(key) === -1) s.answered.push(key);
-    saveProgress();
-    updateScoreUI('sounds'); updateSessionProgress('sounds');
-    bumpScore('sounds'); if (g.streak >= 2) bumpStreak('sounds');
-    burstConfetti(el);
-    if (pg().stars.sounds % 10 === 0) { setTimeout(function(){ playFanfare(); showMilestone('🎉 ' + pg().stars.sounds + ' ⭐'); }, 350); }
-    const name = item.name[lang] || item.name.ru;
-    const praise = L().soundsPraise.replace('{n}', name);
-    const myGen = ++roundGeneration;
-    const isLast = s.answered.length >= s.total;
-    let advanced = false;
-    function nextRound() {
-      if (advanced) return;
-      if (myGen !== roundGeneration) return;
-      advanced = true;
-      g.locked = false;
-      if (isLast) { finishSession('sounds'); return; }
-      startSoundsRound();
-    }
-    playMp3(item.file, () => {
-      if (myGen !== roundGeneration) return;
-      speak(praise, () => {
+    unlockAudio();
+    unlockMp3();
+    playTap();
+    const g = games.sounds;
+    if (!g.playing || g.locked) return;
+    if (item === g.target) {
+      g.locked = true;
+      el.classList.add('correct');
+      playCorrect();
+      const s = sessions.sounds;
+      const key = itemKey('sounds', g.target);
+      pg().stars.sounds++;
+      g.streak++;
+      if (g.streak > pg().bestStreak.sounds) pg().bestStreak.sounds = g.streak;
+      if (s.answered.indexOf(key) === -1) s.answered.push(key);
+      saveProgress();
+      updateScoreUI('sounds'); updateSessionProgress('sounds');
+      bumpScore('sounds'); if (g.streak >= 2) bumpStreak('sounds');
+      burstConfetti(el);
+      if (pg().stars.sounds % 10 === 0) { setTimeout(function(){ playFanfare(); showMilestone('🎉 ' + pg().stars.sounds + ' ⭐'); }, 350); }
+      const name = item.name[lang] || item.name.ru;
+      const praise = L().soundsPraise.replace('{n}', name);
+      const myGen = ++roundGeneration;
+      const isLast = s.answered.length >= s.total;
+      let advanced = false;
+      function nextRound() {
+        if (advanced) return;
         if (myGen !== roundGeneration) return;
-        nextRound();
+        advanced = true;
+        g.locked = false;
+        if (isLast) { finishSession('sounds'); return; }
+        startSoundsRound();
+      }
+      playMp3(item.file, () => {
+        if (myGen !== roundGeneration) return;
+        speak(praise, () => {
+          if (myGen !== roundGeneration) return;
+          nextRound();
+        });
       });
-    });
-    // Страховка: если mp3 или похвала зависли — перейдём через 8 сек
-    setTimeout(function(){
-      if (advanced) return;
-      if (myGen !== roundGeneration) return;
-      if (!g.locked) return;
-      nextRound();
-    }, 8000);
-  } else {
-    onWrong('sounds', el);
-  }
+      setTimeout(function(){
+        if (advanced) return;
+        if (myGen !== roundGeneration) return;
+        if (!g.locked) return;
+        nextRound();
+      }, 8000);
+    } else {
+      onWrong('sounds', el);
+    }
   }
 
   function burstConfetti(el) {
