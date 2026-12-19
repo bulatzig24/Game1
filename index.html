@@ -192,10 +192,12 @@
     display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr;
     gap:var(--gap); overflow:hidden; }
   @media (orientation:landscape){
-    .board.match{ grid-template-columns:1fr; grid-template-rows:repeat(4,1fr); max-width:1000px; }
-@media (orientation:landscape){
-  .board.match{ grid-template-columns:repeat(4,1fr); grid-template-rows:1fr; }
-}
+    .board{ grid-template-columns:repeat(4,1fr); grid-template-rows:1fr; max-width:1000px; }
+  }
+  .board.match{ grid-template-columns:1fr; grid-template-rows:repeat(4,1fr); }
+  @media (orientation:landscape){
+    .board.match{ grid-template-columns:repeat(4,1fr); grid-template-rows:1fr; }
+  }
   .card{ position:relative; display:flex; align-items:center; justify-content:center;
     flex-direction:column; gap:0; padding:4px; border:0;
     border-radius:clamp(12px,2.8vmin,26px);
@@ -221,26 +223,26 @@
     text-align:center; line-height:1.1; word-break:break-word;
     display:flex; align-items:center; justify-content:center; width:100%; height:100%; }
   .card .emoji-grid{ pointer-events:none; display:flex; flex-wrap:wrap;
-  align-items:center; justify-content:center; align-content:center;
-  gap:clamp(3px,1.2vmin,8px);
-  width:100%; height:100%; padding:clamp(4px,1vmin,10px);
-  font-size:clamp(1.5rem,5.5vmin,2.8rem); line-height:1;
-  filter:drop-shadow(0 2px 4px rgba(0,0,0,.18)); }
-.card .emoji-grid span{ display:inline-block; line-height:1; }
+    align-items:center; justify-content:center; align-content:center;
+    gap:clamp(3px,1.2vmin,8px);
+    width:100%; height:100%; padding:clamp(4px,1vmin,10px);
+    font-size:clamp(1.2rem,4.6vmin,2.2rem); line-height:1;
+    filter:drop-shadow(0 2px 4px rgba(0,0,0,.18)); }
+  .card .emoji-grid span{ display:inline-block; line-height:1; }
   .card .empty-card{ font-size:clamp(1rem,3.5vmin,1.5rem); font-weight:800; opacity:.75; }
   .card.color-card{ background:#e74c3c; }
-.card.color-card .color-name{
-  font-size:clamp(1.1rem,4.5vmin,1.8rem);
-  font-weight:900;
-  pointer-events:none;
-  color:#fff;
-  text-shadow:0 2px 4px rgba(0,0,0,.55), 0 0 8px rgba(0,0,0,.35);
-  text-align:center;
-  padding:6px 12px;
-  line-height:1.1;
-  background:rgba(0,0,0,.18);
-  border-radius:12px;
-}
+  .card.color-card .color-name{
+    font-size:clamp(1.1rem,4.5vmin,1.8rem);
+    font-weight:900;
+    pointer-events:none;
+    color:#fff;
+    text-shadow:0 2px 4px rgba(0,0,0,.55), 0 0 8px rgba(0,0,0,.35);
+    text-align:center;
+    padding:6px 12px;
+    line-height:1.1;
+    background:rgba(0,0,0,.18);
+    border-radius:12px;
+  }
   .card.shape-card{ background:linear-gradient(180deg,var(--a,#c6a6ff),var(--b,#7a3fe0)); }
   .card.shape-card .shape-symbol{ font-size:clamp(4rem,28vmin,12rem); line-height:1;
     pointer-events:none; text-shadow:0 3px 0 rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.22); }
@@ -399,7 +401,7 @@
     .card .flag-emoji{ font-size:clamp(3rem,28vmin,9rem); }
     .card-name{ font-size:clamp(.8rem,3.2vmin,1.3rem); }
     .icon-btn{ width:clamp(46px,10vmin,54px); height:clamp(46px,10vmin,54px); font-size:clamp(20px,4.8vmin,26px); }
-    .card .emoji-grid{ font-size:clamp(1.4rem,6vmin,2.6rem); }
+    .card .emoji-grid{ font-size:clamp(1.1rem,5vmin,2rem); }
   }
 </style>
 </head>
@@ -653,8 +655,8 @@
 (function () {
   'use strict';
 
-  const APP_REV = 'rev 4';
-  const APP_DATE = '19.12.2026, 17:00';
+  const APP_REV = 'rev 5';
+  const APP_DATE = '19.12.2026, 20:45';
 
   const PICTURES = [
     { e:'🐱', ru:{n:'котик',q:'Найди котика!'},           en:{n:'cat',q:'Find the cat!'},                tt:{n:'мәче'} },
@@ -1744,22 +1746,18 @@
     });
   }
   function renderMatchCards(nums, emoji) {
-  const board = document.getElementById('numbersBoard');
-  board.classList.add('match');
-  board.innerHTML = '';
-  const colors = pickCardColors();
-  nums.forEach(function(num, i){
-    let cols;
-    if (num <= 1) cols = 1;
-    else if (num <= 4) cols = 2;
-    else cols = 3;
-    let html = '';
-    if (num === 0) html = '<span class="empty-card">' + L().emptyHint + '</span>';
-    else {
-      for (let k = 0; k < num; k++) html += '<span>' + emoji + '</span>';
-    }
-    board.appendChild(makeCard({ color: colors[i], aria: 'Number ' + num, spanClass: 'emoji-grid cols-' + cols, html: html, onTap: function(btn){ onMatchTap(btn, num); } }));
-  });
+    const board = document.getElementById('numbersBoard');
+    board.classList.add('match');
+    board.innerHTML = '';
+    const colors = pickCardColors();
+    nums.forEach(function(num, i){
+      let html = '';
+      if (num === 0) html = '<span class="empty-card">' + L().emptyHint + '</span>';
+      else {
+        for (let k = 0; k < num; k++) html += '<span>' + emoji + '</span>';
+      }
+      board.appendChild(makeCard({ color: colors[i], aria: 'Number ' + num, spanClass: 'emoji-grid', html: html, onTap: function(btn){ onMatchTap(btn, num); } }));
+    });
   }
   function renderFlagCards(items, mode) {
     const board = document.getElementById('flagsBoard');
@@ -1788,20 +1786,20 @@
     });
   }
   function renderColorCards(items) {
-  const board = document.getElementById('colorsBoard');
-  board.innerHTML = '';
-  items.forEach(function(item, i){
-    const name = item[lang] || item.ru;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'card color-card in';
-    btn.style.background = item.hex;
-    btn.setAttribute('aria-label', name);
-    btn.innerHTML = '<span class="color-name">' + name + '</span>';
-    btn.addEventListener('animationend', function(){ btn.classList.remove('in'); }, { once:true });
-    btn.addEventListener('click', function(){ onColorTap(btn, item); });
-    board.appendChild(btn);
-  });
+    const board = document.getElementById('colorsBoard');
+    board.innerHTML = '';
+    items.forEach(function(item, i){
+      const name = item[lang] || item.ru;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'card color-card in';
+      btn.style.background = item.hex;
+      btn.setAttribute('aria-label', name);
+      btn.innerHTML = '<span class="color-name">' + name + '</span>';
+      btn.addEventListener('animationend', function(){ btn.classList.remove('in'); }, { once:true });
+      btn.addEventListener('click', function(){ onColorTap(btn, item); });
+      board.appendChild(btn);
+    });
   }
   function renderShapeCards(items) {
     const board = document.getElementById('shapesBoard');
