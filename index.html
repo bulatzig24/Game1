@@ -263,7 +263,7 @@
     .card:hover{ transform:translateY(-3px); }
     .menu-card:hover{ transform:translateY(-3px); }
   }
-  .fx{ position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:60; }
+  .fx{ position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:130; }
   .confetti{ position:absolute; opacity:0; will-change:transform,opacity;
     animation-name:confettiFly; animation-timing-function:cubic-bezier(.2,.6,.4,1); animation-fill-mode:forwards; }
   @keyframes confettiFly{
@@ -407,6 +407,22 @@
   @keyframes hintPulse{ 50%{ transform:scale(.93); } }
   .board:has(> :nth-child(2):last-child){ grid-template-columns:1fr; grid-template-rows:1fr 1fr; }
   @media (orientation:landscape){ .board:has(> :nth-child(2):last-child){ grid-template-columns:1fr 1fr; grid-template-rows:1fr; } }
+  .game-progress{ overflow:visible; position:relative; margin-top:22px; margin-bottom:8px; margin-right:40px; margin-left:24px; }
+  .game-progress::after{ content:'🥕'; position:absolute; right:-34px; top:-18px; font-size:28px; }
+  .game-progress-fill{ position:relative; }
+  .game-progress-fill::after{ content:'🐰'; position:absolute; right:-18px; top:-24px; font-size:32px; }
+  .game-progress.jump .game-progress-fill::after{ animation:hop .6s ease; }
+  .game-progress.think .game-progress-fill::after{ content:'🤔'; animation:hop .6s ease; }
+  @keyframes hop{ 40%{ transform:translateY(-14px); } }
+  .bunny-helper{ position:fixed; left:50%; margin-left:-36px; bottom:calc(12px + env(safe-area-inset-bottom, 0px)); width:72px; height:72px; border:0; border-radius:50%; background:#fff; font-size:44px; box-shadow:0 4px 12px rgba(0,0,0,.2); z-index:5; }
+  .menu-screen:not(.active) .bunny-helper{ display:none; }
+  .menu-screen{ padding-bottom:calc(96px + env(safe-area-inset-bottom, 0px)); }
+  .screen.feed{ z-index:110; background:inherit; overflow-y:auto; align-items:center; }
+  .feed .header, .feed .game-progress{ align-self:stretch; }
+  .feed-animal{ font-size:clamp(4rem,18vmin,8rem); line-height:1.1; }
+  .feed-carrots{ display:flex; flex-wrap:wrap; justify-content:center; gap:10px; max-width:460px; }
+  .feed-carrots .card{ width:76px; height:76px; font-size:44px; border:0; }
+  .menu-card.feed-card{ --a:#ffb27a; --b:#0fa98f; }
 </style>
 </head>
 <body>
@@ -659,7 +675,7 @@
 (function () {
   'use strict';
 
-  const APP_REV = 'rev 6';
+  const APP_REV = 'rev 10';
   const APP_DATE = '26.12.2026';
 
   const PICTURES = [
@@ -1208,12 +1224,88 @@
     loadProgress();
     try { stickers = JSON.parse(localStorage.getItem(pkey('gameStickers')) || localStorage.getItem('gameStickers') || '[]'); } catch(e) { stickers = []; }
     if (!Array.isArray(stickers)) stickers = [];
+    if (window.feedLang) window.feedLang();
   }
   loadProfile();
+  // Игра «Накорми зверят»
+  const feed = document.createElement('div');
+  feed.className = 'screen feed';
+  feed.innerHTML = '<header class="header"><h1 class="title"></h1><button class="icon-btn feed-home" type="button" aria-label="Home">🏠</button><div class="session-progress"></div></header><div class="game-progress"><div class="game-progress-fill"></div></div><div class="prompt"><div class="prompt-text"></div></div><button class="repeat-big feed-ask" type="button"></button><div class="feed-animal"></div><main class="feed-carrots"></main>';
+  document.body.appendChild(feed);
+  const fq = function(c){ return feed.querySelector(c); };
+  const feedBtn = document.createElement('button');
+  feedBtn.type = 'button'; feedBtn.className = 'menu-card feed-card';
+  feedBtn.innerHTML = '<span class="menu-emoji">🥕</span><span class="menu-label"></span><span class="menu-hint"></span><span class="menu-badge"></span>';
+  document.querySelector('.menu-buttons').appendChild(feedBtn);
+  const NUMS = {
+    ru:['одна','две','три','четыре','пять','шесть','семь','восемь','девять','десять'],
+    en:['one','two','three','four','five','six','seven','eight','nine','ten'],
+    tt:['бер','ике','өч','дүрт','биш','алты','җиде','сигез','тугыз','ун'] };
+  const FEED_T = {
+    ru:['Зверята','Накорми зверят','🔊 Повторить'],
+    en:['Animals','Feed the animals','🔊 Repeat'],
+    tt:['Җәнлекләр','Җәнлекләрне ашат','🔊 Кабатла'] };
+  let question = '';
+  function feedStars() { return Number(localStorage.getItem(pkey('feedStars'))) || 0; }
+  window.feedLang = function() {
+    feedBtn.querySelector('.menu-badge').textContent = '⭐ ' + feedStars();
+    const t = FEED_T[lang];
+    feedBtn.querySelector('.menu-label').textContent = t[0];
+    feedBtn.querySelector('.menu-hint').textContent = t[1];
+    fq('.title').textContent = '🥕 ' + t[1] + '!';
+    fq('.feed-ask').textContent = t[2];
+  };
+  window.feedLang();
+  let fed = 0, need = 0, round = 0, feedTimer = null;
+  function feedBar() {
+    fq('.session-progress').textContent = round + '/5';
+    fq('.game-progress-fill').style.width = (round * 20) + '%';
+  }
+  function feedRound() {
+    const max = isLittle() ? 3 : child === 'girl' || child === 'dancer' ? 10 : 5;
+    let n; do { n = 1 + Math.floor(Math.random() * max); } while (n === need);
+    need = n; fed = 0;
+    const word = n === 1 ? 'морковку' : n < 5 ? 'морковки' : 'морковок';
+    const q = lang === 'en' ? 'Give me ' + n + (n === 1 ? ' carrot' : ' carrots')
+      : lang === 'tt' ? 'Миңа ' + n + ' кишер бир' : 'Дай мне ' + n + ' ' + word;
+    question = q; fq('.prompt-text').textContent = q; window.feedLang(); feedBar();
+    fq('.feed-animal').textContent = randomOf(['🐰','🐹','🐴','🐨','🐼']);
+    const box = fq('.feed-carrots'); box.innerHTML = '';
+    for (let i = 0; i < Math.min(n + 2, 12); i++) {
+      const c = document.createElement('button'); c.type = 'button'; c.textContent = '🥕'; c.className = 'card c' + (i % 6);
+      c.addEventListener('click', function(){
+        if (fed >= need) return;
+        c.style.visibility = 'hidden'; fed++; playTap();
+        fq('.prompt-text').textContent = question + '  ' + fed + '/' + need;
+        if (fed < need) { speak(NUMS[lang][fed - 1]); return; }
+        round++; try { localStorage.setItem(pkey('feedStars'), feedStars() + 1); } catch(e) {} window.feedLang(); feedBar(); fq('.feed-animal').textContent = '😋'; playCorrect();
+        speak(NUMS[lang][fed - 1] + '! ' + randomOf(PRAISE[lang]));
+        feedTimer = setTimeout(function(){
+          if (round < 5) { feedRound(); return; }
+          playFanfare(); closeFeed();
+        }, 3000);
+      });
+      box.appendChild(c);
+    }
+    speak(q);
+  }
+  function closeFeed() { clearTimeout(feedTimer); stopRestTimer(); feed.classList.remove('active'); }
+  feedBtn.addEventListener('click', function(){ unlockAudio(); round = 0; feed.classList.add('active'); startRestTimer(); feedRound(); });
+  fq('.feed-home').addEventListener('click', closeFeed);
+  fq('.feed-ask').addEventListener('click', function(){ speak(question); });
+  const bunny = document.createElement('button');
+  bunny.type = 'button'; bunny.className = 'bunny-helper'; bunny.textContent = '🐰'; bunny.setAttribute('aria-label', 'Зайка');
+  document.getElementById('menuScreen').appendChild(bunny);
+  bunny.addEventListener('click', function(){
+    unlockAudio();
+    const hi = { ru:['Привет','Выбери игру!'], en:['Hello','Choose a game!'], tt:['Сәлам','Уенны сайла!'] }[lang];
+    const n = childName();
+    speak(hi[0] + (n ? ', ' + n : '') + '! ' + hi[1]);
+  });
   // Данир (3 года): 2 карточки и 5 заданий. Ралина (5 лет): 4 карточки и 10 заданий.
   function isLittle() { return child === 'boy'; }
   function cardCount() { return isLittle() ? 2 : 4; }
-  function roundLimit() { return isLittle() ? 5 : child === 'girl' ? 10 : 20; }
+  function roundLimit() { return isLittle() ? 5 : child === 'girl' || child === 'dancer' ? 10 : 20; }
   function saveStickers() { try { localStorage.setItem(pkey('gameStickers'), JSON.stringify(stickers)); } catch(e) {} }
 
   const games = {
@@ -1490,6 +1582,7 @@
   function updateBadges() { GAME_KEYS.forEach(function(k){ const el = document.getElementById(k + 'Badge'); if (el) el.textContent = '⭐ ' + pg().stars[k]; }); }
 
   function applyLanguage() {
+    if (window.feedLang) window.feedLang();
     const t = L();
     document.getElementById('menuTitle').textContent = t.menuTitle;
     ['animals','missing','numbers','flags','odd','sounds','colors','shapes'].forEach(k => {
@@ -1613,7 +1706,10 @@
     const el = document.getElementById(name + 'Progress');
     if (el) el.textContent = s.answered.length + '/' + s.total;
     const fill = document.getElementById(name + 'ProgressFill');
-    if (fill) fill.style.width = (s.answered.length / s.total * 100) + '%';
+    if (fill) {
+      fill.style.width = (s.answered.length / s.total * 100) + '%';
+      if (s.answered.length) bunnyMood(fill, 'jump');
+    }
   }
 
   function startGame(name) {
@@ -1928,6 +2024,10 @@
     }, 400);
   }
 
+  function bunnyMood(node, mood) {
+    const bar = node.closest('.screen').querySelector('.game-progress');
+    bar.classList.remove('jump', 'think'); void bar.offsetWidth; bar.classList.add(mood);
+  }
   function onCorrect(name, el, extraSpeech, extraDelay) {
     const g = games[name];
     g.locked = true;
@@ -1991,6 +2091,7 @@
     const right = el.parentNode.children[g.right];
     if (g.misses >= 2 && right) right.classList.add('hint');
     updateScoreUI(name);
+    bunnyMood(el, 'think');
     el.classList.remove('wrong'); void el.offsetWidth; el.classList.add('wrong');
     playWrong();
     setTimeout(function(){ el.classList.remove('wrong'); }, 700);
@@ -2356,7 +2457,7 @@
     document.querySelectorAll('.profile-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.child === child); });
   }
 
-  document.querySelectorAll('.menu-card').forEach(function(btn){
+  document.querySelectorAll('.menu-card[data-game]').forEach(function(btn){
     btn.addEventListener('click', function(){
       unlockAudio();
       if (btn.dataset.game === 'sounds') unlockMp3();
@@ -2380,7 +2481,13 @@
       }
     });
   });
-  document.querySelector('[data-action="settings"]').addEventListener('click', function(){ playTap(); openSettings(); });
+  const gear = document.querySelector('[data-action="settings"]');
+  let holdTimer = null;
+  gear.addEventListener('pointerdown', function(){ holdTimer = setTimeout(function(){ playTap(); openSettings(); }, 1200); });
+  ['pointerup','pointerleave','pointercancel'].forEach(function(ev){ gear.addEventListener(ev, function(){ clearTimeout(holdTimer); }); });
+  gear.addEventListener('click', function(e){ if (e.detail === 0) openSettings(); });
+  gear.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+  gear.title = 'Для родителей: держите 1 секунду';
 
   document.querySelectorAll('.profile-btn').forEach(function(btn){
     btn.addEventListener('click', function(){
@@ -2528,5 +2635,6 @@
 
 })();
 </script>
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function(){});</script>
 </body>
 </html>
