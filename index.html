@@ -403,6 +403,10 @@
     .icon-btn{ width:clamp(46px,10vmin,54px); height:clamp(46px,10vmin,54px); font-size:clamp(20px,4.8vmin,26px); }
     .card .emoji-grid{ font-size:clamp(1.1rem,5vmin,2rem); }
   }
+  .board > .hint{ outline:6px solid #ffd000; outline-offset:-6px; animation:hintPulse 1s ease-in-out infinite; }
+  @keyframes hintPulse{ 50%{ transform:scale(.93); } }
+  .board:has(> :nth-child(2):last-child){ grid-template-columns:1fr; grid-template-rows:1fr 1fr; }
+  @media (orientation:landscape){ .board:has(> :nth-child(2):last-child){ grid-template-columns:1fr 1fr; grid-template-rows:1fr; } }
 </style>
 </head>
 <body>
@@ -655,8 +659,8 @@
 (function () {
   'use strict';
 
-  const APP_REV = 'rev 5';
-  const APP_DATE = '19.12.2026, 20:45';
+  const APP_REV = 'rev 6';
+  const APP_DATE = '26.12.2026';
 
   const PICTURES = [
     { e:'🐱', ru:{n:'котик',q:'Найди котика!'},           en:{n:'cat',q:'Find the cat!'},                tt:{n:'мәче'} },
@@ -719,7 +723,6 @@
     { e:'🎨', ru:{n:'краски',q:'Найди краски!'},          en:{n:'paints',q:'Find the paints!'},          tt:{n:'буяу'} },
     { e:'🎸', ru:{n:'гитара',q:'Где гитара?'},            en:{n:'guitar',q:'Where is the guitar?'},      tt:{n:'гитара'} },
     { e:'🥁', ru:{n:'барабан',q:'Найди барабан!'},        en:{n:'drum',q:'Find the drum!'},              tt:{n:'барабан'} },
-    { e:'🧸', ru:{n:'мишка',q:'Где мишка?'},              en:{n:'teddy bear',q:'Where is the teddy bear?'}, tt:{n:'уенчык аю'} },
     { e:'🎩', ru:{n:'шляпа',q:'Найди шляпу!'},            en:{n:'hat',q:'Find the hat!'},                tt:{n:'эшләпә'} },
     { e:'👓', ru:{n:'очки',q:'Где очки?'},                en:{n:'glasses',q:'Where are the glasses?'},   tt:{n:'күзлек'} },
     { e:'👟', ru:{n:'кроссовок',q:'Найди кроссовок!'},    en:{n:'sneaker',q:'Find the sneaker!'},        tt:{n:'кроссовок'} },
@@ -738,7 +741,7 @@
     food:      { emojis: ['🍎','🍌','🍓','🍇','🍊','🍕','🍔','🍩','🍪','🍰','🍦','🥕'] },
     transport: { emojis: ['🚗','🚂','✈️','🚁','🚢','🚲','🚒','🚑'] },
     nature:    { emojis: ['☀️','⭐','🌸','🌻','🌳','🌲','🌈','🌙'] },
-    objects:   { emojis: ['🎈','🎁','📚','✏️','🎨','🎸','🥁','🧸','🎩','👓','👟','⏰','🔑','🏰','👑','💎'] }
+    objects:   { emojis: ['🎈','🎁','📚','✏️','🎨','🎸','🥁','🎩','👓','👟','⏰','🔑','🏰','👑','💎'] }
   };
   const CATEGORY_KEYS = Object.keys(CATEGORIES);
 
@@ -829,7 +832,6 @@
       { l:'Ч', w:'ЧИЯ',     s:'чия',    e:'🍒', lvl:2 },
       { l:'Ш', w:'ШӘҺӘР',   s:'шәһәр',  e:'🏙️', lvl:2 },
       { l:'Җ', w:'ҖИЛ',     s:'җил',    e:'💨', lvl:3 },
-      { l:'Ң', w:'ҖЫЛАН',   s:'җылан',  e:'🐍', lvl:3 },
       { l:'Ү', w:'ҮГЕЗ',    s:'үгез',   e:'🐂', lvl:3 },
       { l:'Ф', w:'ФИЛ',     s:'фил',    e:'🐘', lvl:3 },
       { l:'Һ', w:'ҺАВА',    s:'һава',   e:'🌬️', lvl:3 },
@@ -1188,7 +1190,7 @@
   let progress = { ru: emptyProgress(), en: emptyProgress(), tt: emptyProgress() };
   function loadProgress() {
     try {
-      const raw = localStorage.getItem(PROGRESS_KEY);
+      const raw = localStorage.getItem(pkey(PROGRESS_KEY)) || localStorage.getItem(PROGRESS_KEY);
       if (!raw) return;
       const d = JSON.parse(raw);
       ['ru','en','tt'].forEach(lk => {
@@ -1197,13 +1199,22 @@
       });
     } catch(e) {}
   }
-  function saveProgress() { try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); } catch(e) {} }
+  function saveProgress() { try { localStorage.setItem(pkey(PROGRESS_KEY), JSON.stringify(progress)); } catch(e) {} }
   function pg() { return progress[lang]; }
-  loadProgress();
-
+  function pkey(k) { return child ? k + '_' + child : k; }
   let stickers = [];
-  try { stickers = JSON.parse(localStorage.getItem('gameStickers') || '[]'); if (!Array.isArray(stickers)) stickers = []; } catch(e) {}
-  function saveStickers() { try { localStorage.setItem('gameStickers', JSON.stringify(stickers)); } catch(e) {} }
+  function loadProfile() {
+    progress = { ru: emptyProgress(), en: emptyProgress(), tt: emptyProgress() };
+    loadProgress();
+    try { stickers = JSON.parse(localStorage.getItem(pkey('gameStickers')) || localStorage.getItem('gameStickers') || '[]'); } catch(e) { stickers = []; }
+    if (!Array.isArray(stickers)) stickers = [];
+  }
+  loadProfile();
+  // Данир (3 года): 2 карточки и 5 заданий. Ралина (5 лет): 4 карточки и 10 заданий.
+  function isLittle() { return child === 'boy'; }
+  function cardCount() { return isLittle() ? 2 : 4; }
+  function roundLimit() { return isLittle() ? 5 : child === 'girl' ? 10 : 20; }
+  function saveStickers() { try { localStorage.setItem(pkey('gameStickers'), JSON.stringify(stickers)); } catch(e) {} }
 
   const games = {
     animals: { target:null, streak:0, playing:false, locked:false, timer:null, question:'' },
@@ -1545,17 +1556,17 @@
   function initSession(name) {
     const s = sessions[name];
     s.answered = []; s.errors = 0; s.startedAt = Date.now();
-    if (name === 'odd') { s.pool = []; s.total = 10; return; }
+    if (name === 'odd') { s.pool = []; s.total = Math.min(10, roundLimit()); return; }
     let pool;
     if (name === 'animals') pool = PICTURES.slice();
-    else if (name === 'missing') pool = getLettersPool(pg().stars.missing).slice();
-    else if (name === 'numbers') pool = [0,1,2,3,4,5,6,7,8,9,10];
+    else if (name === 'missing') pool = getLettersPool(isLittle() ? 0 : pg().stars.missing).slice();
+    else if (name === 'numbers') pool = isLittle() ? [1,2,3,4,5] : [0,1,2,3,4,5,6,7,8,9,10];
     else if (name === 'flags') pool = FLAGS.slice();
     else if (name === 'sounds') pool = ANIMAL_SOUNDS.slice();
     else if (name === 'colors') pool = COLORS.slice();
     else if (name === 'shapes') pool = SHAPES.slice();
     shuffle(pool);
-    if (pool.length > 20) pool = pool.slice(0, 20);
+    if (pool.length > roundLimit()) pool = pool.slice(0, roundLimit());
     s.pool = pool; s.total = pool.length;
   }
 
@@ -1567,6 +1578,7 @@
   }
 
   function pickDistractors(name, target, count) {
+    count = Math.min(count, cardCount() - 1);
     const s = sessions[name];
     const answeredSet = new Set(s.answered);
     const targetKey = itemKey(name, target);
@@ -1975,6 +1987,9 @@
     const g = games[name];
     g.streak = 0;
     sessions[name].errors++;
+    g.misses = (g.misses || 0) + 1;
+    const right = el.parentNode.children[g.right];
+    if (g.misses >= 2 && right) right.classList.add('hint');
     updateScoreUI(name);
     el.classList.remove('wrong'); void el.offsetWidth; el.classList.add('wrong');
     playWrong();
@@ -1999,6 +2014,7 @@
     g.question = q;
     const distractors = pickDistractors('animals', target, 3);
     const chosen = shuffle([target].concat(distractors));
+    g.right = chosen.indexOf(target); g.misses = 0;
     renderAnimalCards(chosen);
     renderAnimalsPrompt();
     speak(g.question);
@@ -2018,6 +2034,7 @@
     g.target = target;
     const distractors = pickDistractors('missing', target, 3);
     const letters = shuffle([target.l].concat(distractors.map(d => d.l)));
+    g.right = letters.indexOf(target.l); g.misses = 0;
     g.question = L().missingQuestion.replace('{w}', target.s);
     renderMissingPrompt(target);
     renderMissingCards(letters);
@@ -2053,7 +2070,8 @@
     shuffle(candidates);
     let distractors = candidates.slice(0, 3);
     if (distractors.length < 3) { let extra = s.pool.filter(n => n !== target && distractors.indexOf(n) === -1); shuffle(extra); distractors = distractors.concat(extra.slice(0, 3 - distractors.length)); }
-    const nums = shuffle([target].concat(distractors));
+    const nums = shuffle([target].concat(distractors.slice(0, cardCount() - 1)));
+    g.right = nums.indexOf(target); g.misses = 0;
     if (numbersMode === 'match') {
       renderMatchPrompt(target);
       renderMatchCards(nums, g.emoji);
@@ -2131,6 +2149,7 @@
     g.target = target;
     const distractors = pickDistractors('flags', target, 3);
     const chosen = shuffle([target].concat(distractors));
+    g.right = chosen.indexOf(target); g.misses = 0;
     if (flagsMode === 'find') { const name = target[lang] || target.ru; g.question = randomOf(L().flagTemplates).replace('{c}', name); }
     else g.question = L().flagNameQuestion;
     renderFlagsPrompt(target, flagsMode);
@@ -2162,8 +2181,9 @@
     for (let i = 0; i < CATEGORY_KEYS.length; i++) { if (CATEGORIES[CATEGORY_KEYS[i]].emojis.indexOf(oddEmoji) !== -1) { oddCategory = CATEGORY_KEYS[i]; break; } }
     const mainCategories = CATEGORY_KEYS.filter(function(c){ return c !== oddCategory; });
     const mainCategory = randomOf(mainCategories);
-    const mainEmojis = shuffle(CATEGORIES[mainCategory].emojis.slice()).slice(0, 3);
+    const mainEmojis = shuffle(CATEGORIES[mainCategory].emojis.slice()).slice(0, isLittle() ? 2 : 3);
     const cards = shuffle([oddEmoji].concat(mainEmojis));
+    g.right = cards.indexOf(oddEmoji); g.misses = 0;
     g.target = oddEmoji;
     g.question = randomOf(L().oddTemplates);
     renderOddCards(cards);
@@ -2187,6 +2207,7 @@
     g.target = target;
     const distractors = pickDistractors('sounds', target, 3);
     const chosen = shuffle([target].concat(distractors));
+    g.right = chosen.indexOf(target); g.misses = 0;
     renderSoundsPrompt(target);
     renderSoundCards(chosen);
     if (!silentStart) playMp3(target.file);
@@ -2252,6 +2273,7 @@
     g.question = randomOf(L().colorTemplates).replace('{c}', name);
     const distractors = pickDistractors('colors', target, 3);
     const chosen = shuffle([target].concat(distractors));
+    g.right = chosen.indexOf(target); g.misses = 0;
     renderColorsPrompt(target);
     renderColorCards(chosen);
     speak(g.question);
@@ -2275,6 +2297,7 @@
     g.question = randomOf(L().shapeTemplates).replace('{s}', name);
     const distractors = pickDistractors('shapes', target, 3);
     const chosen = shuffle([target].concat(distractors));
+    g.right = chosen.indexOf(target); g.misses = 0;
     renderShapesPrompt(target);
     renderShapeCards(chosen);
     speak(g.question);
@@ -2364,6 +2387,7 @@
       const newChild = btn.dataset.child;
       if (child === newChild) { child = null; try { localStorage.removeItem('gameChild'); } catch(e) {} }
       else { child = newChild; try { localStorage.setItem('gameChild', child); } catch(e) {} }
+      backToMenu(); loadProfile(); updateBadges();
       updateProfileUI();
       unlockAudio(); playTap();
       stopAllSpeech();
