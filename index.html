@@ -423,6 +423,34 @@
   .feed-carrots{ display:flex; flex-wrap:wrap; justify-content:center; gap:10px; max-width:460px; }
   .feed-carrots .card{ width:76px; height:76px; font-size:44px; border:0; }
   .menu-card.feed-card{ --a:#ffb27a; --b:#0fa98f; }
+  .screen.house{ z-index:110; background:inherit; overflow-y:auto; align-items:center; }
+  .house .header{ align-self:stretch; }
+  .house-room{ width:100%; max-width:460px; min-height:180px; padding:16px; box-sizing:border-box; border-radius:24px; background:#ffe9bd; border-bottom:24px solid #c98f5a; font-size:56px; text-align:center; word-break:break-all; }
+  .house-shop{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; width:100%; max-width:460px; }
+  .house-shop .card{ display:flex; flex-direction:column; align-items:center; justify-content:center; border:0; min-height:90px; font-size:38px; }
+  .house-shop small{ font-size:15px; font-weight:bold; color:#fff; }
+  .screen.memo{ z-index:110; background:inherit; overflow-y:auto; align-items:center; }
+  .memo .header{ align-self:stretch; }
+  .memo-board{ display:grid; gap:10px; width:100%; max-width:440px; }
+  .memo-board .card{ aspect-ratio:1; font-size:52px; border:0; min-height:0; }
+  .menu-card.memo-card{ --a:#6fc3ff; --b:#7b4fd6; }
+  .screen.bal{ z-index:110; background:inherit; overflow:hidden; align-items:center; }
+  .bal .header{ align-self:stretch; }
+  .bal-sky{ position:relative; flex:1 1 auto; width:100%; max-width:520px; min-height:0; overflow:hidden; border-radius:24px; background:linear-gradient(#bfe6ff,#fff); }
+  .balloon{ position:absolute; bottom:-120px; border:0; padding:0; border-radius:50% 50% 48% 48%; box-shadow:inset -8px -8px 0 rgba(0,0,0,.12), inset 8px 8px 0 rgba(255,255,255,.35); animation:balUp linear forwards; touch-action:manipulation; }
+  .balloon::after{ content:''; position:absolute; left:50%; top:100%; width:2px; height:26px; background:rgba(0,0,0,.35); }
+  @keyframes balUp{ to{ bottom:105%; } }
+  .balloon.shake{ animation:none; transform:translateX(6px); }
+  .menu-card.bal-card{ --a:#ff9aa2; --b:#6fc3ff; }
+  /* меню: 3 колонки, список прокручивается только над нижними кнопками */
+  .menu-screen{ overflow:hidden; }
+  .menu-screen .menu-buttons{ grid-template-columns:repeat(3,1fr); grid-auto-rows:minmax(100px,auto); gap:8px; flex:0 1 auto; min-height:0; overflow-y:auto; align-content:start; padding:4px 2px 8px; }
+  .menu-screen .menu-card{ min-width:0; min-height:100px; padding:6px 4px; }
+  .menu-screen .menu-emoji{ font-size:34px; }
+  .menu-screen .menu-label{ font-size:clamp(11px,3vw,14px); letter-spacing:-.2px; max-width:100%; overflow-wrap:anywhere; }
+  .menu-screen .menu-hint{ display:none; }
+  .menu-screen .menu-badge{ top:4px; right:4px; font-size:10px; }
+  @media (orientation:landscape){ .menu-screen .menu-buttons{ grid-template-columns:repeat(6,1fr); } }
 </style>
 </head>
 <body>
@@ -648,6 +676,7 @@
     <div class="setting-row"><span id="soundLabel">Звуковые эффекты</span><button class="setting-btn" id="soundToggle" type="button">🔔 Вкл</button></div>
     <div class="setting-row"><span id="hintLabel">Подсказка в буквах</span><button class="setting-btn" id="hintToggle" type="button">👁 Показывать</button></div>
     <div class="setting-row"><span id="restLabel">Отдых для глаз (15 мин)</span><button class="setting-btn" id="restToggle" type="button">👁️ Вкл</button></div>
+    <div class="setting-row"><span id="houseResetLabel">Домик зайки</span><button class="setting-btn danger" id="houseReset" type="button">🏡 Очистить</button></div>
     <div class="setting-row"><span id="resetLabel">Сбросить прогресс</span><button class="setting-btn danger" id="resetProgress" type="button">🗑 Сбросить</button></div>
     <button class="modal-close" id="modalClose" type="button">Закрыть</button>
   </div>
@@ -675,7 +704,7 @@
 (function () {
   'use strict';
 
-  const APP_REV = 'rev 10';
+  const APP_REV = 'rev 14';
   const APP_DATE = '26.12.2026';
 
   const PICTURES = [
@@ -1225,6 +1254,8 @@
     try { stickers = JSON.parse(localStorage.getItem(pkey('gameStickers')) || localStorage.getItem('gameStickers') || '[]'); } catch(e) { stickers = []; }
     if (!Array.isArray(stickers)) stickers = [];
     if (window.feedLang) window.feedLang();
+    if (window.memoLang) window.memoLang();
+    if (window.balLang) window.balLang();
   }
   loadProfile();
   // Игра «Накорми зверят»
@@ -1293,6 +1324,158 @@
   feedBtn.addEventListener('click', function(){ unlockAudio(); round = 0; feed.classList.add('active'); startRestTimer(); feedRound(); });
   fq('.feed-home').addEventListener('click', closeFeed);
   fq('.feed-ask').addEventListener('click', function(){ speak(question); });
+  // Домик зайки: вещи покупаются за заработанные звёзды
+  const ITEMS = [['🎩',2],['🌷',2],['⚽',3],['🧸',4],['🛏️',5],['🖼️',6],['🐱',8],['🚲',10]];
+  const HOUSE_T = { ru:['Домик зайки','Нажми на вещь, чтобы купить','Нужно ещё звёзд: ','Ура! Спасибо!'],
+    en:['Bunny’s house','Tap a thing to buy it','More stars needed: ','Yay! Thank you!'],
+    tt:['Куян өе','Сатып алыр өчен әйбергә бас','Тагын йолдыз кирәк: ','Ура! Рәхмәт!'] };
+  const house = document.createElement('div');
+  house.className = 'screen house';
+  house.innerHTML = '<header class="header"><h1 class="title"></h1><button class="icon-btn house-home" type="button" aria-label="Home">🏠</button><div class="session-progress"></div></header><div class="house-room"></div><div class="prompt"><div class="prompt-text"></div></div><main class="house-shop"></main>';
+  document.body.appendChild(house);
+  function owned() { try { const a = JSON.parse(localStorage.getItem(pkey('house')) || '[]'); return Array.isArray(a) ? a : []; } catch(e) { return []; } }
+  function balance() {
+    let total = (Number(localStorage.getItem(pkey('feedStars'))) || 0) + memoStars() + balStars();
+    Object.keys(progress).forEach(function(l){ Object.values(progress[l].stars || {}).forEach(function(v){ total += Number(v) || 0; }); });
+    const spent = ITEMS.reduce(function(sum, it){ return sum + (owned().indexOf(it[0]) >= 0 ? it[1] : 0); }, 0);
+    return Math.max(0, total - spent);
+  }
+  function drawHouse(message) {
+    const t = HOUSE_T[lang], have = owned();
+    house.querySelector('.title').textContent = '🏡 ' + t[0];
+    house.querySelector('.session-progress').textContent = '⭐ ' + balance();
+    house.querySelector('.prompt-text').textContent = message || t[1];
+    house.querySelector('.house-room').textContent = '🐰' + have.join('');
+    const shop = house.querySelector('.house-shop'); shop.innerHTML = '';
+    ITEMS.forEach(function(it, i){
+      if (have.indexOf(it[0]) >= 0) return;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'card c' + (i % 6);
+      b.innerHTML = '<span>' + it[0] + '</span><small>⭐ ' + it[1] + '</small>';
+      b.addEventListener('click', function(){
+        const lack = it[1] - balance();
+        if (lack > 0) { playTap(); drawHouse(t[2] + lack); speak(t[2] + lack); return; }
+        try { localStorage.setItem(pkey('house'), JSON.stringify(owned().concat(it[0]))); } catch(e) {}
+        playCorrect(); drawHouse(t[3]); speak(t[3]);
+      });
+      shop.appendChild(b);
+    });
+  }
+  house.querySelector('.house-home').addEventListener('click', function(){ house.classList.remove('active'); });
+  // Игра «Найди пару»
+  const MEMO_T = { ru:['Пары','Найди пару','Молодец!'], en:['Pairs','Find the pair','Well done!'], tt:['Парлар','Парын тап','Афәрин!'] };
+  const memo = document.createElement('div');
+  memo.className = 'screen memo';
+  memo.innerHTML = '<header class="header"><h1 class="title"></h1><button class="icon-btn memo-home" type="button" aria-label="Home">🏠</button><div class="session-progress"></div></header><div class="prompt"><div class="prompt-text"></div></div><main class="memo-board"></main>';
+  document.body.appendChild(memo);
+  const memoBtn = document.createElement('button');
+  memoBtn.type = 'button'; memoBtn.className = 'menu-card memo-card';
+  memoBtn.innerHTML = '<span class="menu-emoji">🃏</span><span class="menu-label"></span><span class="menu-hint"></span><span class="menu-badge"></span>';
+  document.querySelector('.menu-buttons').appendChild(memoBtn);
+  function memoStars() { return Number(localStorage.getItem(pkey('memoStars'))) || 0; }
+  window.memoLang = function() {
+    memoBtn.querySelector('.menu-label').textContent = MEMO_T[lang][0];
+    memoBtn.querySelector('.menu-hint').textContent = MEMO_T[lang][1];
+    memoBtn.querySelector('.menu-badge').textContent = '⭐ ' + memoStars();
+    memo.querySelector('.title').textContent = '🃏 ' + MEMO_T[lang][1];
+  };
+  window.memoLang();
+  let memoTimer = null;
+  function memoRound() {
+    clearTimeout(memoTimer);
+    const pairs = isLittle() ? 2 : child === 'girl' || child === 'dancer' ? 6 : 4;
+    const icons = shuffle(['🐶','🐱','🐰','🐻','🐸','🦁','🐮','🐷','🐵','🐔']).slice(0, pairs);
+    let open = [], found = 0;
+    const count = function(){ memo.querySelector('.session-progress').textContent = found + '/' + pairs; };
+    const board = memo.querySelector('.memo-board'); board.innerHTML = '';
+    board.style.gridTemplateColumns = 'repeat(' + (pairs === 2 ? 2 : pairs === 6 ? 3 : 4) + ',1fr)';
+    memo.querySelector('.prompt-text').textContent = MEMO_T[lang][1];
+    window.memoLang(); count();
+    shuffle(icons.concat(icons)).forEach(function(icon){
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'card c3'; b.textContent = '❓';
+      b.addEventListener('click', function(){
+        if (open.length === 2 || b.textContent !== '❓') return;
+        playTap(); b.textContent = icon; open.push(b);
+        if (open.length < 2) return;
+        if (open[0].textContent === open[1].textContent) {
+          open = []; found++; count(); playCorrect();
+          if (found === pairs) {
+            try { localStorage.setItem(pkey('memoStars'), memoStars() + 1); } catch(e) {}
+            window.memoLang(); memo.querySelector('.prompt-text').textContent = MEMO_T[lang][2];
+            playFanfare(); speak(MEMO_T[lang][2]);
+            memoTimer = setTimeout(memoRound, 3500);
+          }
+        } else {
+          memoTimer = setTimeout(function(){ open.forEach(function(c){ c.textContent = '❓'; }); open = []; }, 1200);
+        }
+      });
+      board.appendChild(b);
+    });
+  }
+  memoBtn.addEventListener('click', function(){ unlockAudio(); memo.classList.add('active'); startRestTimer(); memoRound(); });
+  memo.querySelector('.memo-home').addEventListener('click', function(){ clearTimeout(memoTimer); stopRestTimer(); memo.classList.remove('active'); });
+  // Игра «Лопни шарики»
+  const BAL_COLORS = [['red','#e74c3c',{ru:'красные',en:'red',tt:'кызыл'}],['blue','#2a6ff0',{ru:'синие',en:'blue',tt:'зәңгәр'}],['yellow','#f1c40f',{ru:'жёлтые',en:'yellow',tt:'сары'}],['green','#27ae60',{ru:'зелёные',en:'green',tt:'яшел'}],['pink','#ff7eb3',{ru:'розовые',en:'pink',tt:'алсу'}],['purple','#8e44ad',{ru:'фиолетовые',en:'purple',tt:'миләүшә'}]];
+  const BAL_T = { ru:['Шарики','Лопни шарики','Лопни ',' шарики!','Молодец!'], en:['Balloons','Pop the balloons','Pop the ',' balloons!','Well done!'], tt:['Шарлар','Шарларны шартлат','Шартлат: ',' шарлар!','Афәрин!'] };
+  const bal = document.createElement('div');
+  bal.className = 'screen bal';
+  bal.innerHTML = '<header class="header"><h1 class="title"></h1><button class="icon-btn bal-home" type="button" aria-label="Home">🏠</button><div class="session-progress"></div></header><div class="prompt"><div class="prompt-text"></div></div><button class="repeat-big bal-ask" type="button">🔊</button><main class="bal-sky"></main>';
+  document.body.appendChild(bal);
+  const balBtn = document.createElement('button');
+  balBtn.type = 'button'; balBtn.className = 'menu-card bal-card';
+  balBtn.innerHTML = '<span class="menu-emoji">🎈</span><span class="menu-label"></span><span class="menu-hint"></span><span class="menu-badge"></span>';
+  document.querySelector('.menu-buttons').appendChild(balBtn);
+  function balStars() { return Number(localStorage.getItem(pkey('balStars'))) || 0; }
+  window.balLang = function() {
+    balBtn.querySelector('.menu-label').textContent = BAL_T[lang][0];
+    balBtn.querySelector('.menu-hint').textContent = BAL_T[lang][1];
+    balBtn.querySelector('.menu-badge').textContent = '⭐ ' + balStars();
+    bal.querySelector('.title').textContent = '🎈 ' + BAL_T[lang][1] + '!';
+  };
+  window.balLang();
+  let balTimer = null, balSpawn = null, balTarget = null, balDone = 0, balNeed = 0, balRound = 0, balOn = false;
+  const balSky = bal.querySelector('.bal-sky');
+  function balQuestion() { return BAL_T[lang][2] + balTarget[2][lang] + BAL_T[lang][3]; }
+  function balNew() {
+    balRound++;
+    balTarget = randomOf(BAL_COLORS); balDone = 0;
+    balNeed = isLittle() ? 3 : 5;
+    const q = balQuestion();
+    bal.querySelector('.prompt-text').textContent = q;
+    bal.querySelector('.session-progress').textContent = '0/' + balNeed;
+    speak(q);
+  }
+  function balMake() {
+    if (!balOn) return;
+    const little = isLittle();
+    const color = Math.random() < 0.45 ? balTarget : randomOf(BAL_COLORS);
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'balloon'; b.textContent = '🎈';
+    const size = little ? 96 : 72;
+    b.style.cssText = 'left:' + (4 + Math.random() * 78) + '%;width:' + size + 'px;height:' + size + 'px;font-size:' + size * .8 + 'px;background:' + color[1] + ';animation-duration:' + (little ? 11 : 8 + Math.random() * 3) + 's';
+    b.textContent = '';
+    b.addEventListener('animationend', function(){ b.remove(); });
+    b.addEventListener('click', function(){
+      if (!balOn) return;
+      if (color !== balTarget) { playWrong(); b.classList.add('shake'); setTimeout(function(){ b.classList.remove('shake'); }, 500); return; }
+      b.remove(); playCorrect(); burstConfetti(b); balDone++;
+      bal.querySelector('.session-progress').textContent = balDone + '/' + balNeed;
+      if (balDone < balNeed) return;
+      balOn = false; balSky.innerHTML = '';
+      try { localStorage.setItem(pkey('balStars'), balStars() + 1); } catch(e) {}
+      window.balLang(); playFanfare(); speak(BAL_T[lang][4]);
+      balTimer = setTimeout(function(){ balOn = true; balNew(); }, 3000);
+    });
+    balSky.appendChild(b);
+  }
+  function balStart() {
+    clearTimeout(balTimer); clearInterval(balSpawn); balSky.innerHTML = '';
+    balOn = true; balRound = 0; balNew();
+    balSpawn = setInterval(balMake, isLittle() ? 1500 : 1000);
+  }
+  function balStop() { balOn = false; clearTimeout(balTimer); clearInterval(balSpawn); balSky.innerHTML = ''; stopRestTimer(); bal.classList.remove('active'); }
+  balBtn.addEventListener('click', function(){ unlockAudio(); bal.classList.add('active'); startRestTimer(); balStart(); });
+  bal.querySelector('.bal-home').addEventListener('click', balStop);
+  bal.querySelector('.bal-ask').addEventListener('click', function(){ if (balTarget) speak(balQuestion()); });
   const bunny = document.createElement('button');
   bunny.type = 'button'; bunny.className = 'bunny-helper'; bunny.textContent = '🐰'; bunny.setAttribute('aria-label', 'Зайка');
   document.getElementById('menuScreen').appendChild(bunny);
@@ -1301,6 +1484,7 @@
     const hi = { ru:['Привет','Выбери игру!'], en:['Hello','Choose a game!'], tt:['Сәлам','Уенны сайла!'] }[lang];
     const n = childName();
     speak(hi[0] + (n ? ', ' + n : '') + '! ' + hi[1]);
+    drawHouse(); house.classList.add('active');
   });
   // Данир (3 года): 2 карточки и 5 заданий. Ралина (5 лет): 4 карточки и 10 заданий.
   function isLittle() { return child === 'boy'; }
@@ -1582,6 +1766,9 @@
   function updateBadges() { GAME_KEYS.forEach(function(k){ const el = document.getElementById(k + 'Badge'); if (el) el.textContent = '⭐ ' + pg().stars[k]; }); }
 
   function applyLanguage() {
+    if (window.balLang) window.balLang();
+    if (window.houseResetLang) window.houseResetLang();
+    if (window.memoLang) window.memoLang();
     if (window.feedLang) window.feedLang();
     const t = L();
     document.getElementById('menuTitle').textContent = t.menuTitle;
@@ -2589,6 +2776,19 @@
     try { localStorage.setItem('hintLetters', hintLetters ? '1' : '0'); } catch(e) {}
     refreshSettingsUI();
     showToast(hintLetters ? L().toasts.hintOn : L().toasts.hintOff);
+  });
+  const HR = { ru:['Домик зайки','🏡 Очистить','Убрать все вещи из домика? Звёзды вернутся.','Домик пуст'],
+    en:['Bunny’s house','🏡 Clear','Remove everything from the house? Stars come back.','House is empty'],
+    tt:['Куян өе','🏡 Чистарту','Өйдәге бөтен әйберләрне алыргамы? Йолдызлар кире кайта.','Өй буш'] };
+  function houseResetLang() {
+    document.getElementById('houseResetLabel').textContent = HR[lang][0];
+    document.getElementById('houseReset').textContent = HR[lang][1];
+  }
+  window.houseResetLang = houseResetLang; houseResetLang();
+  document.getElementById('houseReset').addEventListener('click', function(){
+    if (!confirm(HR[lang][2])) return;
+    try { localStorage.removeItem(pkey('house')); } catch(e) {}
+    showToast(HR[lang][3]);
   });
   document.getElementById('resetProgress').addEventListener('click', function(){
     if (!confirm(L().settings.resetConfirm)) return;
