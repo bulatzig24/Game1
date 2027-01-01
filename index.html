@@ -440,7 +440,6 @@
   .balloon{ position:absolute; bottom:-120px; border:0; padding:0; border-radius:50% 50% 48% 48%; box-shadow:inset -8px -8px 0 rgba(0,0,0,.12), inset 8px 8px 0 rgba(255,255,255,.35); animation:balUp linear forwards; touch-action:manipulation; }
   .balloon::after{ content:''; position:absolute; left:50%; top:100%; width:2px; height:26px; background:rgba(0,0,0,.35); }
   @keyframes balUp{ to{ bottom:105%; } }
-  .balloon.shake{ animation:none; transform:translateX(6px); }
   .menu-card.bal-card{ --a:#ff9aa2; --b:#6fc3ff; }
   /* меню: 3 колонки, список прокручивается только над нижними кнопками */
   .menu-screen{ overflow:hidden; }
@@ -451,6 +450,14 @@
   .menu-screen .menu-hint{ display:none; }
   .menu-screen .menu-badge{ top:4px; right:4px; font-size:10px; }
   @media (orientation:landscape){ .menu-screen .menu-buttons{ grid-template-columns:repeat(6,1fr); } }
+  .screen.art{ z-index:110; background:inherit; overflow-y:auto; align-items:center; }
+  .art .header{ align-self:stretch; }
+  .art-picture{ width:min(100%,52vh,460px); background:#fff; border-radius:20px; flex:0 0 auto; }
+  .art-picture svg{ display:block; width:100%; height:auto; }
+  .art-colors{ display:flex; flex-wrap:wrap; justify-content:center; gap:10px; max-width:320px; }
+  .art-colors button{ width:64px; height:64px; border-radius:50%; border:4px solid #fff; box-shadow:0 3px 8px rgba(0,0,0,.25); }
+  .art-colors button.chosen{ border-color:#2b2b40; transform:scale(1.12); }
+  .menu-card.art-card{ --a:#ffd166; --b:#e91e63; }
 </style>
 </head>
 <body>
@@ -704,7 +711,7 @@
 (function () {
   'use strict';
 
-  const APP_REV = 'rev 14';
+  const APP_REV = 'rev 15';
   const APP_DATE = '26.12.2026';
 
   const PICTURES = [
@@ -1233,9 +1240,24 @@
     return p;
   }
   let progress = { ru: emptyProgress(), en: emptyProgress(), tt: emptyProgress() };
+  function legacyKey(base) {
+    // Старые данные без профиля достаются только одному профилю: тому, кто открыл их первым
+    if (!child) return base;
+    try {
+      const owner = localStorage.getItem('legacyOwner');
+      if (owner === null) {
+        if (localStorage.getItem(base) === null) return null;
+        localStorage.setItem('legacyOwner', child);
+        return base;
+      }
+      return owner === child ? base : null;
+    } catch(e) { return null; }
+  }
   function loadProgress() {
     try {
-      const raw = localStorage.getItem(pkey(PROGRESS_KEY)) || localStorage.getItem(PROGRESS_KEY);
+      const own = localStorage.getItem(pkey(PROGRESS_KEY));
+      const legacy = own ? null : legacyKey(PROGRESS_KEY);
+      const raw = own || (legacy ? localStorage.getItem(legacy) : null);
       if (!raw) return;
       const d = JSON.parse(raw);
       ['ru','en','tt'].forEach(lk => {
@@ -1251,7 +1273,7 @@
   function loadProfile() {
     progress = { ru: emptyProgress(), en: emptyProgress(), tt: emptyProgress() };
     loadProgress();
-    try { stickers = JSON.parse(localStorage.getItem(pkey('gameStickers')) || localStorage.getItem('gameStickers') || '[]'); } catch(e) { stickers = []; }
+    try { const own = localStorage.getItem(pkey('gameStickers')); const legacy = own ? null : legacyKey('gameStickers'); stickers = JSON.parse(own || (legacy ? localStorage.getItem(legacy) : null) || '[]'); } catch(e) { stickers = []; }
     if (!Array.isArray(stickers)) stickers = [];
     if (window.feedLang) window.feedLang();
     if (window.memoLang) window.memoLang();
@@ -1449,15 +1471,14 @@
     const little = isLittle();
     const color = Math.random() < 0.45 ? balTarget : randomOf(BAL_COLORS);
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'balloon'; b.textContent = '🎈';
+    b.type = 'button'; b.className = 'balloon';
     const size = little ? 96 : 72;
     b.style.cssText = 'left:' + (4 + Math.random() * 78) + '%;width:' + size + 'px;height:' + size + 'px;font-size:' + size * .8 + 'px;background:' + color[1] + ';animation-duration:' + (little ? 11 : 8 + Math.random() * 3) + 's';
-    b.textContent = '';
     b.addEventListener('animationend', function(){ b.remove(); });
     b.addEventListener('click', function(){
       if (!balOn) return;
-      if (color !== balTarget) { playWrong(); b.classList.add('shake'); setTimeout(function(){ b.classList.remove('shake'); }, 500); return; }
-      b.remove(); playCorrect(); burstConfetti(b); balDone++;
+      if (color !== balTarget) { playWrong(); b.animate([{ translate: '0 0' }, { translate: '-8px 0' }, { translate: '8px 0' }, { translate: '0 0' }], { duration: 400 }); return; }
+      burstConfetti(b); b.remove(); playCorrect(); balDone++;
       bal.querySelector('.session-progress').textContent = balDone + '/' + balNeed;
       if (balDone < balNeed) return;
       balOn = false; balSky.innerHTML = '';
@@ -1476,6 +1497,46 @@
   balBtn.addEventListener('click', function(){ unlockAudio(); bal.classList.add('active'); startRestTimer(); balStart(); });
   bal.querySelector('.bal-home').addEventListener('click', balStop);
   bal.querySelector('.bal-ask').addEventListener('click', function(){ if (balTarget) speak(balQuestion()); });
+  // Раскраска: без ошибок и заданий
+  const ART = [
+    '<rect x="50" y="130" width="200" height="140"/><polygon points="30,130 150,40 270,130"/><rect x="125" y="190" width="50" height="80"/><rect x="70" y="160" width="40" height="40"/><rect x="190" y="160" width="40" height="40"/><circle cx="255" cy="45" r="30"/><rect x="5" y="270" width="290" height="25"/>',
+    '<ellipse cx="135" cy="150" rx="100" ry="70"/><polygon points="230,150 290,90 290,210"/><polygon points="100,83 150,30 180,85"/><polygon points="110,216 140,265 175,213"/><circle cx="80" cy="130" r="16"/><circle cx="145" cy="150" r="22"/><circle cx="195" cy="150" r="18"/><circle cx="40" cy="45" r="18"/>',
+    '<rect x="142" y="140" width="16" height="140"/><ellipse cx="110" cy="230" rx="35" ry="16"/><ellipse cx="190" cy="215" rx="35" ry="16"/><circle cx="150" cy="45" r="35"/><circle cx="95" cy="90" r="35"/><circle cx="205" cy="90" r="35"/><circle cx="115" cy="150" r="35"/><circle cx="185" cy="150" r="35"/><circle cx="150" cy="100" r="32"/>'];
+  const ART_T = { ru:['Раскраска','Выбери цвет и раскрась','➡️ Другая картинка'], en:['Colouring','Pick a colour and paint','➡️ Next picture'], tt:['Буяу','Төс сайлап буя','➡️ Башка рәсем'] };
+  const art = document.createElement('div');
+  art.className = 'screen art';
+  art.innerHTML = '<header class="header"><h1 class="title"></h1><button class="icon-btn art-home" type="button" aria-label="Home">🏠</button></header><div class="art-picture"></div><div class="art-colors"></div><button class="repeat-big art-next" type="button"></button>';
+  document.body.appendChild(art);
+  const artBtn = document.createElement('button');
+  artBtn.type = 'button'; artBtn.className = 'menu-card art-card';
+  artBtn.innerHTML = '<span class="menu-emoji">🖍️</span><span class="menu-label"></span>';
+  document.querySelector('.menu-buttons').appendChild(artBtn);
+  window.artLang = function() {
+    artBtn.querySelector('.menu-label').textContent = ART_T[lang][0];
+    art.querySelector('.title').textContent = '🖍️ ' + ART_T[lang][1];
+    art.querySelector('.art-next').textContent = ART_T[lang][2];
+  };
+  window.artLang();
+  let paint = BAL_COLORS[0], picture = 0;
+  function artDraw() {
+    art.querySelector('.art-picture').innerHTML = '<svg viewBox="0 0 300 300" fill="#fff" stroke="#333" stroke-width="4" stroke-linejoin="round">' + ART[picture] + '</svg>';
+  }
+  art.querySelector('.art-picture').addEventListener('click', function(e){
+    if (e.target.ownerSVGElement) { e.target.setAttribute('fill', paint[1]); playTap(); }
+  });
+  BAL_COLORS.concat([['brown','#8d5a3b',{ru:'коричневые',en:'brown',tt:'коңгырт'}],['orange','#ff8c1a',{ru:'оранжевые',en:'orange',tt:'кызгылт сары'}]]).forEach(function(c){
+    const b = document.createElement('button'); b.type = 'button'; b.style.background = c[1]; b.setAttribute('aria-label', c[2].en);
+    b.addEventListener('click', function(){
+      paint = c;
+      art.querySelectorAll('.art-colors button').forEach(function(x){ x.classList.toggle('chosen', x === b); });
+      speak(lang === 'ru' ? {red:'красный',blue:'синий',yellow:'жёлтый',green:'зелёный',pink:'розовый',purple:'фиолетовый',brown:'коричневый',orange:'оранжевый'}[c[0]] : c[2][lang]);
+    });
+    art.querySelector('.art-colors').appendChild(b);
+  });
+  art.querySelector('.art-colors button').classList.add('chosen');
+  artBtn.addEventListener('click', function(){ unlockAudio(); art.classList.add('active'); startRestTimer(); artDraw(); });
+  art.querySelector('.art-home').addEventListener('click', function(){ stopRestTimer(); art.classList.remove('active'); });
+  art.querySelector('.art-next').addEventListener('click', function(){ picture = (picture + 1) % ART.length; playTap(); artDraw(); });
   const bunny = document.createElement('button');
   bunny.type = 'button'; bunny.className = 'bunny-helper'; bunny.textContent = '🐰'; bunny.setAttribute('aria-label', 'Зайка');
   document.getElementById('menuScreen').appendChild(bunny);
@@ -1766,6 +1827,7 @@
   function updateBadges() { GAME_KEYS.forEach(function(k){ const el = document.getElementById(k + 'Badge'); if (el) el.textContent = '⭐ ' + pg().stars[k]; }); }
 
   function applyLanguage() {
+    if (window.artLang) window.artLang();
     if (window.balLang) window.balLang();
     if (window.houseResetLang) window.houseResetLang();
     if (window.memoLang) window.memoLang();
@@ -1894,7 +1956,7 @@
     if (el) el.textContent = s.answered.length + '/' + s.total;
     const fill = document.getElementById(name + 'ProgressFill');
     if (fill) {
-      fill.style.width = (s.answered.length / s.total * 100) + '%';
+      fill.style.width = (s.total ? s.answered.length / s.total * 100 : 0) + '%';
       if (s.answered.length) bunnyMood(fill, 'jump');
     }
   }
@@ -2215,14 +2277,14 @@
     const bar = node.closest('.screen').querySelector('.game-progress');
     bar.classList.remove('jump', 'think'); void bar.offsetWidth; bar.classList.add(mood);
   }
-  function onCorrect(name, el, extraSpeech, extraDelay) {
+  function recordCorrect(name, el) {
     const g = games[name];
+    const s = sessions[name];
     g.locked = true;
     el.classList.add('correct');
     pg().stars[name]++;
     g.streak++;
     if (g.streak > pg().bestStreak[name]) pg().bestStreak[name] = g.streak;
-    const s = sessions[name];
     const key = itemKey(name, g.target);
     if (s.answered.indexOf(key) === -1) s.answered.push(key);
     saveProgress();
@@ -2230,6 +2292,11 @@
     bumpScore(name); if (g.streak >= 2) bumpStreak(name);
     burstConfetti(el); playCorrect();
     if (pg().stars[name] % 10 === 0) { setTimeout(function(){ playFanfare(); showMilestone('🎉 ' + pg().stars[name] + ' ⭐'); }, 350); }
+  }
+  function onCorrect(name, el, extraSpeech, extraDelay) {
+    const g = games[name];
+    const s = sessions[name];
+    recordCorrect(name, el);
     const isLast = s.answered.length >= s.total;
     const myGen = ++roundGeneration;
     if (g.timer) { clearTimeout(g.timer); g.timer = null; }
@@ -2507,20 +2574,8 @@
     const g = games.sounds;
     if (!g.playing || g.locked) return;
     if (item === g.target) {
-      g.locked = true;
-      el.classList.add('correct');
-      playCorrect();
+      recordCorrect('sounds', el);
       const s = sessions.sounds;
-      const key = itemKey('sounds', g.target);
-      pg().stars.sounds++;
-      g.streak++;
-      if (g.streak > pg().bestStreak.sounds) pg().bestStreak.sounds = g.streak;
-      if (s.answered.indexOf(key) === -1) s.answered.push(key);
-      saveProgress();
-      updateScoreUI('sounds'); updateSessionProgress('sounds');
-      bumpScore('sounds'); if (g.streak >= 2) bumpStreak('sounds');
-      burstConfetti(el);
-      if (pg().stars.sounds % 10 === 0) { setTimeout(function(){ playFanfare(); showMilestone('🎉 ' + pg().stars.sounds + ' ⭐'); }, 350); }
       const name = item.name[lang] || item.name.ru;
       const praise = L().soundsPraise.replace('{n}', name);
       const myGen = ++roundGeneration;
@@ -2792,10 +2847,11 @@
   });
   document.getElementById('resetProgress').addEventListener('click', function(){
     if (!confirm(L().settings.resetConfirm)) return;
-    progress[lang] = emptyProgress();
+    ['ru','en','tt'].forEach(function(lk){ progress[lk] = emptyProgress(); });
     saveProgress();
     stickers = [];
     saveStickers();
+    ['feedStars','memoStars','balStars','house'].forEach(function(k){ try { localStorage.removeItem(pkey(k)); } catch(e) {} });
     updateBadges();
     GAME_KEYS.forEach(updateScoreUI);
     showToast(L().settings.resetDone);
